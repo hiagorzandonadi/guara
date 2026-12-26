@@ -36,7 +36,7 @@
   Object.assign(Z, {
     mortos: [], pedac: [], leveC: false,
     xinit(im) {
-      xinit.call(this, im); this.leveC = matchMedia('(pointer:coarse)').matches || save.graf === 'leve'; CORPO.init(); CORPO.gente(this.leveC); const m = new THREE.InstancedMesh(CORPO.sets.z2.geometry, CORPO.mat, 1), s = new THREE.Scene(), rt = new THREE.WebGLRenderTarget(4, 4); m.frustumCulled = false; m.setMatrixAt(0, new THREE.Matrix4()); s.add(m); renderer.setRenderTarget(rt); renderer.render(s, cam); renderer.setRenderTarget(null); rt.dispose();
+      xinit.call(this, im); this.leveC = matchMedia('(pointer:coarse)').matches || GR.n < 2; CORPO.init(); CORPO.gente(this.leveC); const m = new THREE.InstancedMesh(CORPO.sets.z2.geometry, CORPO.mat, 1), s = new THREE.Scene(), rt = new THREE.WebGLRenderTarget(4, 4); m.frustumCulled = false; m.setMatrixAt(0, new THREE.Matrix4()); s.add(m); renderer.setRenderTarget(rt); renderer.render(s, cam); renderer.setRenderTarget(null); rt.dispose();
       for (const k in this.FACE || {}) if (GENTEV[k]) this.FACE[k] = retrato(GENTEV[k]());
     },
     xreset() { for (const c of [...vivos]) solta(c); for (const c of this.mortos) A.solta(c); for (const n of this.pedac) A.solta(n); this.mortos = []; this.pedac = []; xreset.call(this); },

@@ -1,6 +1,6 @@
 // O que acontece quando a bala sai e quando chega: clarão que nunca repete, fumaça no cano, faísca, poeira, lasca, água e sangue, furo em qualquer parede, cápsula de verdade e marca de acerto.
 {
-  const leve = () => Z.touch || save.graf === 'leve', ale = a => (Math.random() - 0.5) * a, SO = { palm: 'pau', tree: 'pau', pine: 'pau', spine: 'pau', boat: 'pau', ubanco: 'pau', ubanca: 'pau', lore: 'pau', uvaso: 'pedra', rock: 'pedra' }, FERRO = { barrel: 1, wreck: 1, lamp: 1, usem: 1, uponto: 1, uhid: 1, ulixo: 1, ucac: 1, tower: 1, lfog: 1, uout: 1 };
+  const leve = () => Z.touch || GR.n < 2, ale = a => (Math.random() - 0.5) * a, SO = { palm: 'pau', tree: 'pau', pine: 'pau', spine: 'pau', boat: 'pau', ubanco: 'pau', ubanca: 'pau', lore: 'pau', uvaso: 'pedra', rock: 'pedra' }, FERRO = { barrel: 1, wreck: 1, lamp: 1, usem: 1, uponto: 1, uhid: 1, ulixo: 1, ucac: 1, tower: 1, lfog: 1, uout: 1 };
 
   // ---------- clarão: três desenhos sorteados, miolo branco, pontas e gás ----------
   const base = m => m.fragmentShader.slice(0, m.fragmentShader.indexOf('varying vec2 u;'));

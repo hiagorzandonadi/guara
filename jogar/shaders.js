@@ -12,8 +12,13 @@ const COMMON = `
 precision highp float;
 uniform float uT,uNight,uFl,uWet,uFog,uMist,uBolt,uTor; uniform vec3 uDir,uTP,uSun,cTop,cHor,cSun,cSand,cShade,cDeep,cShal;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+#ifdef LEVE
+uniform sampler2D uRn;
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(uRn,(i+f+.5)/256.).r;}
+#else
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+#endif
 ${LUZ_COMUM}`;
 
 // sombra projetada pelo sol (dois mapas, em luz.js)
@@ -35,12 +40,14 @@ void main(){
   float so=shadN(wp,n1)*(uShO>.5?1.:1.-vs*.85)*cloudS(wp),lit=smoothstep(-.1,.42,dot(N,uSun))*so;
   float ch=uWet*(1.-vb.z)*.9; alb=min(alb*mix(1.,.72,ch),vec3(.96));
   vec3 c=luz(alb,N,V,wp,so,ao,mix(mix(mix(.88,.62,vb.z),.55,clamp(bri*4.,0.,1.)*(1.-vb.z)),.4,max(ch,wet)*(1.-vb.x*.6)),0.,vb.z*.12,vec3(0.));
+#ifndef LEVE
   // grãos que brilham, mais na neve
   vec2 g=wp.xz*mix(48.,17.,vb.z); float h=hash(floor(g));
   float gl=step(mix(.986,.965,vb.z),h)*pow(max(sin(h*900.+dot(V,vec3(40.,60.,40.))+uT*.6),0.),8.);
   c+=mix(cSun,vec3(1.),vb.z*.6)*gl*mix(.3,.6,vb.z)*(1.-max(vb.x,vb.y))*exp(-dist/mix(9.,30.,vb.z))*lit*(1.-uNight*.7)*smoothstep(.2,0.,length(fract(g)-.5)-.2);
   // brilho do chão molhado e fundo da lagoa
   {vec3 Rw=reflect(V,normalize(mix(N,vec3(0.,1.,0.),.8))); Rw.y=abs(Rw.y); c=mix(c,skyBase(Rw),wet*(.04+.3*pow(1.-max(-V.y,0.),5.))*step(0.,wp.y));}
+#endif
   c*=mix(vec3(1.),vec3(.6,.9,.92),smoothstep(0.,-1.2,wp.y)*.6);
   // chuva: poças que refletem o céu, com anéis de pingo
   if(uWet>.01){float pd=uWet*smoothstep(.5,.64,noise(wp.xz*.33+5.)+vb.y*.09)*smoothstep(.95,.99,n.y)*(1.-vb.z);
@@ -72,8 +79,10 @@ void main(){
   float s=noise(lp.xy*2.1+lp.z*1.7)*.4+noise(lp.zy*17.+lp.x*13.)*.35+noise(lp.xz*61.+lp.y*47.)*.25;
   if(vk>.5)s=mix(.72,.34,(1.-smoothstep(.3,1.05,lp.y+(noise(lp.xz*3.)-.5)*.5))*.8); // lataria: lisa, com poeira só embaixo
   // relevo de verdade: a textura empurra a luz
+#ifndef LEVE
   vec3 px=dFdx(wp),py=dFdy(wp),r1=cross(py,N),r2=cross(N,px); float dt=dot(px,r1),bh=noise(lp.xy*23.+lp.z*19.)*.6+noise(lp.zy*71.+lp.x*53.)*.4;
   vec3 gr=sign(dt)*(dFdx(bh)*r1+dFdy(bh)*r2); vec3 Nb=abs(dt)*N-gr*.0022*(1.-vk)*exp(-pd/9.); if(dot(Nb,Nb)>0.)N=normalize(Nb);
+#endif
   vec3 al=min(mix(vc*vc*1.1,vc,.6)*(.8+.4*s)*mix(1.,.82,uWet*.8),vec3(.95));
   float gl=1.-smoothstep(.12,.5,max(vc.r,max(vc.g,vc.b))),fo=vc.g>vc.r*1.04&&(vg>.5||vf>.5)?1.:0.,ro=clamp(mix(.82,.46,gl)-.22*uWet*max(N.y+.4,0.)-.12*(s-.5)*gl,.2,.95); if(vk>.5)ro=mix(.3,.8,smoothstep(.62,.4,s)); if(vg>.5)ro=.93-.25*uWet; /* folha e capim: sem reflexo de céu */
   vec3 ex=vec3(0.); for(int i=0;i<2;i++){vec3 L=uLamp[i].xyz-wp;float d=length(L),k=max(1.-d/10.,0.);ex+=vec3(1.,.7,.4)*uLamp[i].w*k*k*(.16+.84*max(dot(N,L/max(d,.01)),0.))*.8/(.6+d*d*.12);}

@@ -86,7 +86,7 @@
       }, true);
       addEventListener('keyup', e => { if (tc(e)) this.ctrl = 0; }, true); addEventListener('blur', () => this.ctrl = 0);
       // a placa de vídeo pode reiniciar no meio do jogo: guarda o mundo e oferece voltar
-      $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); if (this.on && !this.demo && !this.guest && mode !== 'zover') this.keep(); window.onbeforeunload = null; if (document.pointerLockElement) document.exitPointerLock(); const a = nov('<div id="zqueda" role="alert"><div><h2>A placa de vídeo parou</h2><p>Seu mundo está salvo. Se acontecer de novo, use Gráficos: Leve nas opções.</p><button class="go" type="button">Voltar ao jogo</button></div></div>'); a.querySelector('button').onclick = () => location.reload(); document.body.append(a); });
+      $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); if (this.on && !this.demo && !this.guest && mode !== 'zover') this.keep(); window.onbeforeunload = null; if (document.pointerLockElement) document.exitPointerLock(); const a = nov('<div id="zqueda" role="alert"><div><h2>A placa de vídeo parou</h2><p>Seu mundo está salvo. Se acontecer de novo, use Gráficos: Mínimo nas opções.</p><button class="go" type="button">Voltar ao jogo</button></div></div>'); a.querySelector('button').onclick = () => location.reload(); document.body.append(a); });
       const guarda = () => { if (this.on && !this.demo && !this.guest && mode[0] === 'z' && mode !== 'zover') this.keep(); }; addEventListener('pagehide', guarda); document.addEventListener('visibilitychange', () => document.hidden && guarda());
     },
     // no máximo um airdrop por dia, dia sim, dia não

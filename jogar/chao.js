@@ -2,7 +2,11 @@
 // Este arquivo vem antes do shaders.js: só tem o texto GLSL que ele usa. As texturas são feitas em materia.js.
 const CHAO = `
 uniform sampler2D t_areia,t_terra,t_mato,t_neve,t_asfalto,t_piso,t_pedra;
+#ifdef LEVE
+vec4 cg(sampler2D t,vec2 u,vec2 dx,vec2 dy){vec4 a=texture2DGradEXT(t,u,dx,dy);return vec4((a.xy-.5)*2.,a.zw);}
+#else
 vec4 cg(sampler2D t,vec2 u,vec2 dx,vec2 dy){vec4 a=texture2DGradEXT(t,u,dx,dy),b=texture2DGradEXT(t,u*.29+.37,dx*.29,dy*.29);return vec4((a.xy-.5)*1.5+(b.xy-.5)*1.1,a.z*.65+b.z*.35,a.w*.62+b.w*.38);}
+#endif
 // preenche cor, relevo e brilho do chão; nd = quanto é areia pura (0 a 1)
 void chao(vec3 w,vec3 n0,vec3 vb,float dist,out vec3 al,out vec3 N,out float bri,out float nd,out float ao){
   vec2 q=w.xz,dx=dFdx(q),dy=dFdy(q); float m0=noise(q*.021+7.),m1=noise(q*.083+3.),m2=noise(q*.42+11.),m3=noise(q*1.9);

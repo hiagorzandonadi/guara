@@ -51,7 +51,7 @@ const Miudo = { L: [] };
     stop() { stop.call(this); for (const k in Miudo.L) Miudo.L[k].visible = false; Miudo.k = ''; },
     grama() { grama.call(this); this.miudos(); },
     miudos() {
-      const p = this.p, ci = Math.round(p.x / PASSO), cj = Math.round(p.z / PASSO), key = (ci >> 1) + ',' + (cj >> 1) + ',' + World.oseed; if (key === Miudo.k) return; Miudo.k = key; const C = Miudo.C || (Miudo.C = new Map()), o = this.go || (this.go = new THREE.Object3D()), leve = this.touch || save.graf === 'leve', RR = leve ? 34 : RAIO, N = Math.ceil(RR / PASSO), n = {}; for (const k in Miudo.L) n[k] = 0; if (C.size > 6000 || Miudo.s !== World.oseed) { C.clear(); Miudo.s = World.oseed; }
+      const p = this.p, ci = Math.round(p.x / PASSO), cj = Math.round(p.z / PASSO), key = (ci >> 1) + ',' + (cj >> 1) + ',' + World.oseed; if (key === Miudo.k) return; Miudo.k = key; const C = Miudo.C || (Miudo.C = new Map()), o = this.go || (this.go = new THREE.Object3D()), leve = this.touch || GR.n < 2, RR = GR.n < 1 ? 20 : leve ? 34 : RAIO, N = Math.ceil(RR / PASSO), n = {}; for (const k in Miudo.L) n[k] = 0; if (C.size > 6000 || Miudo.s !== World.oseed) { C.clear(); Miudo.s = World.oseed; }
       const LV = World.oseed === undefined ? [] : Object.values(World.lugares()).filter(P => Math.hypot(P.x - p.x, P.z - p.z) < RR + P.R);
       for (let j = -N; j <= N; j++) for (let i = -N; i <= N; i++) {
         if (i * i + j * j > N * N) continue; const a = ci + i, b = cj + j, id = a * 65536 + b; let e = C.get(id);

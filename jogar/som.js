@@ -2,7 +2,7 @@
 // Snd.toca(nome, {v, pan, d, r, t, eco}) toca no ouvido. Snd.em(nome, x, z, {...}) toca num ponto do mapa. Snd.mesa(ctx) monta a mesa de som.
 {
   const SR = 32000, R = Math.random, TAU = Math.PI * 2, novo = s => new Float32Array(Math.ceil(SR * s));
-  const leve = () => typeof Z !== 'undefined' && Z.touch || typeof save !== 'undefined' && save.graf === 'leve';
+  const leve = () => typeof Z !== 'undefined' && Z.touch || typeof save !== 'undefined' && GR.n < 2;
 
   // ---------- ferramentas de desenho ----------
   // filtro que anda de f0 até f1 enquanto o som corre

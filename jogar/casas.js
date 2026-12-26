@@ -126,6 +126,6 @@ void surf(){
     for (const k in this.inst) { const m = this.inst[k]; if (FOLHA.test(k) || m.material !== M.obj) continue; if (!m.geometry.attributes.mt) Casa.veste(m.geometry, /^bld/.test(k) ? { '#4b5a60': 11, '#6f3b30': 11, '#39424a': 11 } : /^h/.test(k) ? { '#a9cbd6': 6, '#a5835f': 3 } : k === 'cabana' ? { '#a9743f': 3, '#956233': 3, '#b98249': 3 } : null); m.material = mat; }
     [['bld1', 7], ['bld2', 21], ['bld3', 33], ['bld4', 91], ['bld6', 57]].forEach(([k, s]) => { const m = this.inst[k]; m.geometry = Mat.une(m.geometry, predio(BLD[k], s)); });
   };
-  World.draw = function (F, T) { const X = cam.position.x, Zc = cam.position.z, k = Z.touch || save.graf === 'leve' ? 22 : 42; for (const e of this.ents) if (e.t === 'house' || e.t === 'house2') e.l = Math.hypot(e.x - X, -e.d - Zc) < k ? e.t + '0' : e.t; draw.call(this, F, T); };
+  World.draw = function (F, T) { const X = cam.position.x, Zc = cam.position.z, k = Z.touch || GR.n < 2 ? 22 : 42; for (const e of this.ents) if (e.t === 'house' || e.t === 'house2') e.l = Math.hypot(e.x - X, -e.d - Zc) < k ? e.t + '0' : e.t; draw.call(this, F, T); };
   const si = Sh.init; Sh.init = function () { si.call(this); scene.traverse(o => { if (o.material === M.obra && o.isMesh && !o.semsol) o.layers.enable(1); }); World.inst.ufio.layers.set(0); };
 }

@@ -1,15 +1,15 @@
 // Luz em movimento: sombras em dois mapas, sol que anda, fogo que ilumina, tempestade de areia, poeira no ar e olho que se acostuma.
 {
-  const { init, xinit, xreset, xstep, xdraw, draw, sunAt, stop } = Z, sh = setHour, si = Sh.init, foto = FOTO.tirar, A = V3(), B = V3(), C = V3(), Y = V3(0, 1, 0), leve = () => Z.touch || save.graf === 'leve' || q < 0.7;
+  const { init, xinit, xreset, xstep, xdraw, draw, sunAt, stop } = Z, sh = setHour, si = Sh.init, foto = FOTO.tirar, A = V3(), B = V3(), C = V3(), Y = V3(0, 1, 0), leve = () => GR.n < 2;
   setHour = function (t) { sh(t); LUZ.fecha(); };
   // a foto das armas não passa pela revelação: usa luz mais baixa
   FOTO.tirar = function (...a) { LUZ.esc = 0.42; const p = U.uPo.value; U.uPo.value = 0; try { return foto.apply(this, a); } finally { LUZ.esc = 1; U.uPo.value = p; setHour(Z.hour === undefined ? 2 : Z.hour); } };
 
   // assim que o mundo existe, a placa recebe todos os materiais de uma vez e trabalha enquanto o resto carrega
   const mundo = World.init; World.init = function (s) {
-    mundo.call(this, s); const d = renderer.debug, c = d.checkShaderErrors, g = new THREE.PlaneGeometry(1, 1), k = new THREE.Scene(), so = ['folha', 'obra', 'blob', 'blood', 'hole', 'ring', 'ghost', 'facho'];
+    GR.comeca(); mundo.call(this, s); const d = renderer.debug, c = d.checkShaderErrors, g = new THREE.PlaneGeometry(1, 1), k = new THREE.Scene(), so = ['folha', 'obra', 'blob', 'blood', 'hole', 'ring', 'ghost', 'facho'];
     for (const n in M) { if (n === 'obj' || so.includes(n)) k.add(new THREE.InstancedMesh(g, M[n], 1)); if (!so.includes(n)) k.add(/^(puff|po)$/.test(n) ? new THREE.Points(g, M[n]) : new THREE.Mesh(g, M[n])); }
-    for (const n of ['bright', 'blur', 'aoM', 'aoB', 'fin']) if (post[n]) k.add(new THREE.Mesh(g, post[n]));
+    GR.poe(GR.n); for (const n of ['bright', 'blur', 'aoM', 'aoB', 'fin']) if (post[n]) k.add(new THREE.Mesh(g, post[n]));
     d.checkShaderErrors = false; try { renderer.compile(k, cam); renderer.getContext().flush(); } catch (e) {} d.checkShaderErrors = c;
   };
 
@@ -25,11 +25,11 @@
   };
   Sh.render = function (p) {
     CORPO.envia(); // manda os corpos do quadro antes de desenhar qualquer coisa
-    if (!this.rt2) this.init(); if (this.lv !== leve() && !Z.touch) { this.lv = leve(); const n = this.lv ? 1024 : 2048; for (const r of [this.rt, this.rt2]) { r.depthTexture.image.width = r.depthTexture.image.height = n; r.setSize(n, n); r.depthTexture.needsUpdate = true; } U.uShN.value.set(n, n); this.k = 0; }
-    const s = U.uSun.value, novo = this.sd.dot(s) < 0.99997, n = U.uShN.value.x, r = post.r, dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw), far = novo || this.k++ % (this.lv ? 4 : 2) === 0; if (novo) this.sd.copy(s);
+    if (!this.rt2) this.init(); if (this.lv !== leve()) { this.lv = leve(); const n = this.lv ? 1024 : 2048; for (const r of [this.rt, this.rt2]) { r.depthTexture.image.width = r.depthTexture.image.height = n; r.setSize(n, n); r.depthTexture.needsUpdate = true; } U.uShN.value.set(n, n); this.k = 0; }
+    const s = U.uSun.value, novo = this.sd.dot(s) < 0.99997, n = U.uShN.value.x, r = post.r, dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw), G = GR.n, kk = this.k++, far = G && (kk % (this.lv ? 8 : 2) === 0 || novo && !this.lv), perto = !this.lv || kk % 3 === 1 || kk < 2; if (novo && (far || !G)) this.sd.copy(s);
     const sol = U.uSC.value.y > 0.004; U.uShO.value = 0; U.uSh.value = U.uS2.value = null; if (!sol) { U.uSh.value = this.rt.depthTexture; U.uS2.value = this.rt2.depthTexture; return; } scene.overrideMaterial = this.mat; const W = World.ents;
     if (far) { const R = 105, x = p.x + dx * 80, z = p.z + dz * 80; this.mira(x, Math.max(Terrain.h(-z, x), 0) + 2, z, R, n, U.uM2.value); r.setRenderTarget(this.rt2); r.clear(); r.render(scene, this.cam); }
-    const R = this.lv ? 14 : 17; this.mira(p.x + dx * (R - 4), p.y + 1, p.z + dz * (R - 4), R, n, U.uShM.value); r.setRenderTarget(this.rt); r.clear(); r.render(scene, this.cam);
+    if (perto) { const R = this.lv ? 14 : 17; this.mira(p.x + dx * (R - 4), p.y + 1, p.z + dz * (R - 4), R, n, U.uShM.value); r.setRenderTarget(this.rt); r.clear(); r.render(scene, this.cam); }
     scene.overrideMaterial = null; U.uSh.value = this.rt.depthTexture; U.uS2.value = this.rt2.depthTexture; U.uShO.value = 1;
   };
 
