@@ -37,7 +37,6 @@ const LOJA = [
     xinit(im) {
       this.misc.corda = im(merge([part(Box(0.025, 0.025, 1), '#2a2018')]), 1); this.misc.garra = im(merge([part(Cyl(0.03, 0.03, 0.2, 8), '#aeb8c4', { r: [1.5708, 0, 0] }), ...[0, 2.1, 4.2].map(a => part(Box(0.03, 0.14, 0.03), '#aeb8c4', { p: [Math.cos(a) * 0.07, Math.sin(a) * 0.07, -0.08], r: [0.7, 0, a] }))]), 1);
       const RD = '#d83a2a', w = []; for (const s of [1, -1]) { const q = [[0, 0.1, -1.1], [s * 2.6, 0.28, 0.5], [0, 0.02, 0.75]]; w.push(part(tri([...q, q[0], q[2], q[1]]), RD), log([0, 0.1, -1.1], [s * 2.6, 0.28, 0.5], 0.03, '#d9a441')); w.push(part(tri([[s * 0.9, 0.16, 0.1], [s * 1.9, 0.24, 0.35], [s * 1.2, 0.13, 0.62], [s * 0.9, 0.16, 0.1], [s * 1.2, 0.13, 0.62], [s * 1.9, 0.24, 0.35]]), '#14100c', { p: [0, 0.012, 0] })); } w.push(log([0, 0.1, -1.1], [0, 0.02, 0.75], 0.03, '#d9a441'), log([-0.45, -0.95, -0.1], [0.45, -0.95, -0.1], 0.025, '#d9a441'), log([-0.45, -0.95, -0.1], [0, 0.05, -0.1], 0.015, '#efe6d2'), log([0.45, -0.95, -0.1], [0, 0.05, -0.1], 0.015, '#efe6d2')); this.misc.asad = im(merge(w), 1);
-      const P = '#8a6240', E = '#5d4029'; this.misc.capi = im(merge([part(Sph(0.36, 18, 12), P, { p: [0, 0.55, -0.12], s: [0.86, 0.86, 1.35] }), part(Sph(0.24, 16, 12), P, { p: [0, 0.74, 0.46], s: [0.85, 0.9, 1.1] }), part(Box(0.24, 0.22, 0.26), P, { p: [0, 0.68, 0.68] }), part(Box(0.2, 0.1, 0.05), E, { p: [0, 0.72, 0.81] }), ...[1, -1].flatMap(s => [part(Sph(0.055, 8, 6), E, { p: [s * 0.14, 0.95, 0.34] }), part(Sph(0.026, 8, 6), '#14100c', { p: [s * 0.18, 0.82, 0.62] }), part(Cyl(0.075, 0.055, 0.32, 9), E, { p: [s * 0.17, 0.16, 0.2] }), part(Cyl(0.08, 0.055, 0.32, 9), E, { p: [s * 0.19, 0.16, -0.38] })])]), 8);
       xinit.call(this, im); for (const k of ['asad', 'corda', 'garra']) this.misc[k].layers.set(0);
     },
     start(demo) { Terrain.mont = !demo && (this.load ? !!this.load.mt : this.semente ? !!this.montS : true); start.call(this, demo); },
@@ -121,7 +120,7 @@ const LOJA = [
     // ---------- desenho ----------
     xdraw(o, put, F) {
       xdraw.call(this, o, put, F); const p = this.p, g = this.gan; o.scale.setScalar(1);
-      for (const c of this.capis) { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); o.position.set(c.x, c.y + Math.abs(Math.sin(c.ph)) * 0.03, c.z); o.rotation.set(Math.atan2(this.g(c.x - s * 0.5, c.z - k * 0.5) - this.g(c.x + s * 0.5, c.z + k * 0.5), 1), c.yaw, Math.sin(c.ph) * 0.05, 'YXZ'); put(this.misc.capi, 'capi'); }
+      for (const c of this.capis) this.bichoA(c, o, put);
       if (g) { const a = V3(p.x + Math.cos(p.yaw) * 0.3, p.y + this.eh - 0.35, p.z - Math.sin(p.yaw) * 0.3), e = V3(g.x, g.y, g.z), d = e.clone().sub(a), l = d.length(), u = clamp(g.u / 0.12, 0.05, 1); d.divideScalar(l); o.quaternion.setFromUnitVectors(V3(0, 0, -1), d); o.position.copy(a).addScaledVector(d, l * u); put(this.misc.garra, 'garra'); o.position.copy(a).addScaledVector(d, l * u / 2); o.scale.set(1, 1, l * u); put(this.misc.corda, 'corda'); o.scale.setScalar(1); }
       if (this.asa) { o.position.set(p.x - Math.sin(p.yaw) * 1, p.y + this.eh + 1.4, p.z - Math.cos(p.yaw) * 1); o.rotation.set(0.12, p.yaw, clamp(-this.sx * 2.5, -0.4, 0.4), 'YXZ'); put(this.misc.asad, 'asad'); } o.rotation.set(0, 0, 0, 'XYZ');
     },

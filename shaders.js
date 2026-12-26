@@ -108,6 +108,9 @@ void main(){float e=smoothstep(1.,.55,abs(sx));vec3 c=mix(cShade*.92,cSand,smoot
 void main(){va=pd.y;k=pd.z;wp=position;vec4 p=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(pd.x*uPx/max(-p.z,.5),220.);}`,
   `varying float va,k; varying vec3 wp;
 void main(){float r=length(gl_PointCoord-.5)*2.; if(r>1.)discard;
+  if(k>3.5&&k<4.2){ // sangue: respingo rasgado, não nuvem
+    vec2 q=gl_PointCoord*4.+wp.xz*1.7+wp.y; float f=noise(q)*.65+noise(q*2.7)*.35, e=smoothstep(.02,.12,f*1.15-.18-r*.62-(1.-va)*.3); if(e<.02)discard;
+    gl_FragColor=vec4(fogged(vec3(.3,.016,.012)*(.4+.75*cSand)*(.7+.6*f),wp),e*min(va*2.,.95)); return; }
   if(k>4.5){ // fogo, fumaça e clarão com borda irregular
     vec2 q=gl_PointCoord*3.2+wp.xz*.35; float f=noise(q+uT*.7)*.6+noise(q*2.3-uT)*.4, e=smoothstep(1.,.25,r+(f-.5)*.9)*smoothstep(1.,.7,r);
     if(k<5.5){float h=clamp(va*1.25-r*.35+(f-.5)*.5,0.,1.);vec3 c=mix(vec3(.3,.045,.015),mix(vec3(1.35,.42,.05),vec3(1.9,1.25,.5),smoothstep(.55,1.,h)),smoothstep(.05,.55,h));gl_FragColor=vec4(c,e*smoothstep(0.,.25,va));}

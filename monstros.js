@@ -5,22 +5,13 @@ Object.assign(KIND, {
 });
 Object.assign(Snd.VZ, { groan: [1.7, 1, 1, 1.28, 0.66, 300, 640], atk: [0.72, 1.3, 1.45, 2.4, 1.05, 520, 980], pain: [0.28, 0.8, 1.8, 2.1, 1.1, 640, 460], late: [0.2, 0.85, 1.2, 2, 0.8, 520, 760], grito: [1.7, 2.2, 3.1, 5.4, 2.4, 900, 1650] });
 {
-  const xinit = Z.xinit, xreset = Z.xreset, xstep = Z.xstep, xdraw = Z.xdraw, spawn = Z.spawn, ray = Z.ray, bullet = Z.bullet, hurt = Z.hurt, horde = Z.horde, draw = Z.draw, voz = Z.voz, hud = Z.hud, low = q => q.k === 'dog' || q.crawl;
+  const xinit = Z.xinit, xreset = Z.xreset, xstep = Z.xstep, xdraw = Z.xdraw, spawn = Z.spawn, ray = Z.ray, bullet = Z.bullet, hurt = Z.hurt, horde = Z.horde, draw = Z.draw, voz = Z.voz, hud = Z.hud, low = q => q.k === 'dog';
   const BIG = { boss: 1, coronel: 1 };
   Object.assign(Z, {
     acid: [], poca: [], bum: [], dogs: [],
     xinit(im) {
-      const add = (k, c, pt, sk, hat, n, tx, hx) => { let t = ZM.torso(c, pt), h = ZM.head(sk, hat); if (tx) t = joinG(t, merge(tx)); if (hx) h = joinG(h, merge(hx)); this.sets[k] = { torso: im(t, n), head: im(h, n), arm: im(ZM.arm(c, sk), n * 2), leg: im(ZM.leg(pt, sk), n * 2) }; };
-      const GR = GLOW(0.9, 1.9, 0.25), sac = (x, y, z, r) => [part(Sph(r, 14, 10), '#7da53a', { p: [x, y, z] }), glowPart(Sph(r * 0.45, 9, 7), GLOW(1.25, 1.9, 0.3), { p: [x * 1.12, y + r * 0.2, z + Math.sign(z) * r * 0.62] })];
-      add('spit', '#55603a', '#2f3528', '#8fae5a', 0, 14, [...sac(0.12, 1.36, 0.2, 0.11), ...sac(-0.14, 1.22, 0.19, 0.09), ...sac(0.05, 1.45, -0.2, 0.15), ...sac(-0.12, 1.2, -0.2, 0.12)], [part(Sph(0.13, 14, 10), '#86a84a', { p: [0, 0, 0.15], s: [1.1, 1, 0.9] }), glowPart(Box(0.13, 0.05, 0.03), GR, { p: [0, 0.05, 0.27] })]);
-      add('scream', '#c9c2b2', '#6d6a62', '#d8d2c4', 0, 6, null, [part(Sph(0.1, 14, 10), '#1c0506', { p: [0, 0.02, 0.16], s: [0.85, 1.7, 0.7] }), ...[...Array(16)].map((_, i) => part(Box(0.025, 0.62, 0.012), '#191512', { p: [Math.cos(i / 15 * 3.4 + 2.95) * 0.19, 0.08, Math.sin(i / 15 * 3.4 + 2.95) * 0.19 * 1.05], r: [0, 0, (i % 3 - 1) * 0.06] }))]);
-      add('bomb', '#7a5a4a', '#3b332c', '#a87f6a', 0, 14, [part(Sph(0.44, 22, 16), '#a8705c', { p: [0, 1.14, 0.06], s: [1, 1.05, 0.95] }), ...[[0.2, 1.3, 0.38], [-0.22, 1.1, 0.4], [0.05, 0.95, 0.45], [-0.3, 1.3, 0.2], [0.32, 1.05, 0.25]].map(p => glowPart(Sph(0.05, 9, 7), GLOW(2.4, 0.7, 0.15), { p }))]);
-      const ST = '#59616a', DK = '#2a2f35'; add('armor', '#30363c', '#23282d', '#8d9778', 0, 14, [part(Box(0.5, 0.52, 0.1), ST, { p: [0, 1.24, 0.24] }), part(Box(0.5, 0.52, 0.1), ST, { p: [0, 1.24, -0.22] }), part(Box(0.4, 0.05, 0.12), DK, { p: [0, 1.36, 0.25] }), part(Box(0.4, 0.05, 0.12), DK, { p: [0, 1.18, 0.25] }), part(Sph(0.15, 14, 10), DK, { p: [0.34, 1.5, 0] }), part(Sph(0.15, 14, 10), DK, { p: [-0.34, 1.5, 0] })], [part(Sph(0.245, 20, 14), ST, { p: [0, 0.24, 0], s: [0.95, 1.05, 1.05] }), part(Box(0.34, 0.1, 0.06), '#0f1418', { p: [0, 0.22, 0.225] }), part(Box(0.05, 0.3, 0.05), DK, { p: [0, 0.32, 0.23] })]);
-      add('coronel', '#4a5a36', '#2b2f26', '#93866a', 3, 1, [part(Box(0.12, 0.05, 0.22), '#c9a23a', { p: [0.27, 1.6, 0], r: [0, 0, -0.35] }), part(Box(0.12, 0.05, 0.22), '#c9a23a', { p: [-0.27, 1.6, 0], r: [0, 0, 0.35] }), ...[0, 1, 2, 3].map(i => part(Box(0.04, 0.07, 0.02), ['#c9a23a', '#c0392b', '#d9d2b0', '#c9a23a'][i], { p: [-0.16 + i * 0.05, 1.42, 0.2] })), part(Box(0.62, 0.09, 0.08), '#5a3a20', { p: [0, 1.2, 0.17], r: [0, 0, 0.75] })], [part(Cyl(0.25, 0.21, 0.12, 20), '#3c4a2c', { p: [0, 0.4, 0] }), part(Box(0.3, 0.02, 0.18), '#14100c', { p: [0, 0.345, 0.19], r: [0.25, 0, 0] }), glowPart(Sph(0.035, 8, 6), GLOW(1.9, 1.4, 0.4), { p: [0, 0.41, 0.23] }), part(Box(0.16, 0.035, 0.04), '#2a2018', { p: [0, 0.125, 0.2] })]);
+      const ST = '#59616a', DK = '#2a2f35';
       const F = '#4b3a30', R = '#7c2f28', B = '#d8ceb4';
-      this.misc.dogb = im(merge([part(Sph(0.24, 16, 12), F, { p: [0, 0.62, 0.2], s: [0.85, 1, 1.35] }), part(Sph(0.18, 14, 10), F, { p: [0, 0.62, -0.3], s: [0.85, 0.9, 1.5] }), part(Box(0.03, 0.17, 0.24), R, { p: [0.19, 0.63, 0.14] }), ...[0, 1, 2].map(i => part(Box(0.02, 0.17, 0.022), B, { p: [0.21, 0.63, 0.06 + i * 0.075] })), log([0, 0.72, 0.4], [0, 0.85, 0.62], 0.11, F), log([0, 0.7, -0.5], [0, 0.52, -0.85], 0.035, F), ...[0, 1, 2, 3, 4].map(i => part(Cyl(0.002, 0.03, 0.1, 5), '#2a211c', { p: [0, 0.87, 0.35 - i * 0.14], r: [-0.4, 0, 0] }))]), 26);
-      this.misc.dogh = im(merge([part(Sph(0.15, 14, 10), F, { s: [0.9, 0.9, 1.1] }), part(Box(0.12, 0.09, 0.24), F, { p: [0, 0.0, 0.2] }), part(Box(0.1, 0.04, 0.22), R, { p: [0, -0.085, 0.17], r: [0.35, 0, 0] }), ...[-1, 1].flatMap(s => [part(tri([[s * 0.05, 0.1, -0.02], [s * 0.14, 0.09, -0.04], [s * 0.11, 0.26, -0.06], [s * 0.05, 0.1, -0.02], [s * 0.11, 0.26, -0.06], [s * 0.14, 0.09, -0.04]]), '#2a211c'), glowPart(Sph(0.024, 8, 6), GLOW(2.2, 0.35, 0.1), { p: [s * 0.075, 0.05, 0.12] }), ...[0, 1, 2].map(i => part(Box(0.012, 0.04, 0.012), B, { p: [s * 0.045, -0.055, 0.2 + i * 0.045] }))])]), 26);
-      this.misc.dogl = im(merge([log([0, 0, 0], [0, -0.26, 0.04], 0.05, F), log([0, -0.26, 0.04], [0, -0.54, 0], 0.028, F), part(Box(0.07, 0.05, 0.12), '#2a211c', { p: [0, -0.56, 0.03] })]), 104);
       this.misc.acid = im(merge([glowPart(Sph(0.16, 12, 9), GLOW(1.25, 2.1, 0.3))]), 16); this.misc.apoca = im(merge([glowPart(new THREE.CircleGeometry(1, 22).rotateX(-1.5708), GLOW(1.21, 1.75, 0.22))]), 14); this.misc.capac = im(merge([part(Sph(0.245, 16, 12), ST, { s: [0.95, 1.05, 1.05] })]), 6);
       xinit.call(this, im);
     },
@@ -69,16 +60,11 @@ Object.assign(Snd.VZ, { groan: [1.7, 1, 1, 1.28, 0.66, 300, 640], atk: [0.72, 1.
 
     // ---------- desenho ----------
     draw(dt) {
-      const A = this.zs, C = []; this.dogs = A.filter(q => q.k === 'dog'); this.zs = A.filter(q => q.k !== 'dog'); for (const q of this.zs) if (q.crawl && !q.dead) { C.push([q, q.fd, q.yaw]); q.dead = 0.42; q.fd = 1; q.yaw += Math.sin(q.ph * 0.9) * 0.22; } else if (q.fuse > 0 || q.gri > 0) { if (q.gri > 0) q.gri -= dt; q.hit = Math.max(q.hit || 0, 0.4 + 0.4 * Math.sin(this.t * 40)); }
-      const l = this.zs.length; draw.call(this, dt); for (const [q, f, y] of C) { q.dead = 0; q.fd = f; q.yaw = y; } this.zs = A;
+      const A = this.zs; this.dogs = A.filter(q => q.k === 'dog'); this.zs = A.filter(q => q.k !== 'dog'); for (const q of this.zs) if (q.gri > 0) q.gri -= dt;
+      draw.call(this, dt); this.zs = A;
     },
     xdraw(o, put, F) {
-      xdraw.call(this, o, put, F); const T = this.t; for (const q of this.dogs) {
-        const f = q.dead ? Math.min(q.dead * 3, 1) : 0, w = q.ph * 0.55, h = q.hop > 0 ? Math.sin((1 - q.hop / 0.5) * Math.PI) * 0.8 : 0, y = q.y - q.rise * 0.9 + h + Math.abs(Math.sin(w)) * 0.07 - Math.max(q.dead - 1.8, 0) * 0.5, s = Math.sin(q.yaw), c = Math.cos(q.yaw), at = q.atk ? Math.sin(Math.min(q.atk / 0.85, 1) * Math.PI) : 0, B = V3(q.x, y + f * 0.18, q.z);
-        o.scale.setScalar(1); o.position.copy(B); o.rotation.set(-h * 0.35 + (q.hit || 0) * 0.3, q.yaw, f * 1.5, 'YXZ'); o.updateMatrix(); const M4 = o.matrix.clone(); put(this.misc.dogb, 'dogb'); const loc = (x, Y, z, rx) => { const v = V3(x, Y, z).applyMatrix4(M4); o.position.copy(v); o.rotation.set(rx - h * 0.35, q.yaw, f * 1.5, 'YXZ'); };
-        if (q.hd) { loc(0, 0.92, 0.7, 0.15 + at * -0.5 + Math.sin(T * 9 + q.side) * 0.05); put(this.misc.dogh, 'dogh'); } for (const [x, z, k] of [[0.12, 0.36, 0], [-0.12, 0.36, 2.6], [0.11, -0.38, 3.4], [-0.11, -0.38, 0.8]]) { loc(x, 0.56, z, q.dead ? 0.3 : Math.sin(w * 1.6 + k) * 0.75); put(this.misc.dogl, 'dogl'); }
-        if (!q.dead && q.rise < 0.5) { o.position.set(q.x, q.y + 0.1, q.z); o.rotation.set(0, 0, 0, 'XYZ'); o.scale.setScalar(0.5); put(this.misc.blob, 'blob'); }
-      }
+      xdraw.call(this, o, put, F); const T = this.t; for (const q of this.dogs) this.caoA(q, o, put);
       o.rotation.set(0, 0, 0, 'XYZ'); for (const a of this.acid) { o.position.set(a.x, a.y, a.z); o.scale.setScalar(1 + Math.sin(T * 20) * 0.15); put(this.misc.acid, 'acid'); } for (const a of this.poca) { o.position.set(a.x, a.y + 0.05, a.z); o.scale.setScalar(1.25 * Math.min(a.l, 1, (5.05 - a.l) * 5)); put(this.misc.apoca, 'apoca'); } for (const e of this.elm) { o.position.set(e.x, e.y, e.z); o.rotation.set(e.r, 0, e.r * 0.5); o.scale.setScalar(1.1); put(this.misc.capac, 'capac'); } o.scale.setScalar(1); o.rotation.set(0, 0, 0);
     },
     hud() {

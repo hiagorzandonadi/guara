@@ -24,6 +24,7 @@
     c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); c.position.copy(C).addScaledVector(s, 200); c.up.copy(Y); c.lookAt(C); c.updateMatrixWorld(); M4.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
   };
   Sh.render = function (p) {
+    CORPO.envia(); // manda os corpos do quadro antes de desenhar qualquer coisa
     if (!this.rt2) this.init(); if (this.lv !== leve() && !Z.touch) { this.lv = leve(); const n = this.lv ? 1024 : 2048; for (const r of [this.rt, this.rt2]) { r.depthTexture.image.width = r.depthTexture.image.height = n; r.setSize(n, n); r.depthTexture.needsUpdate = true; } U.uShN.value.set(n, n); this.k = 0; }
     const s = U.uSun.value, novo = this.sd.dot(s) < 0.99997, n = U.uShN.value.x, r = post.r, dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw), far = novo || this.k++ % (this.lv ? 4 : 2) === 0; if (novo) this.sd.copy(s);
     const sol = U.uSC.value.y > 0.004; U.uShO.value = 0; U.uSh.value = U.uS2.value = null; if (!sol) { U.uSh.value = this.rt.depthTexture; U.uS2.value = this.rt2.depthTexture; return; } scene.overrideMaterial = this.mat; const W = World.ents;

@@ -17,7 +17,7 @@ KEEP.push('fruit', 'pet');
   const xinit = Z.xinit, xreset = Z.xreset, xstep = Z.xstep, xdraw = Z.xdraw, near = Z.near, use = Z.use, openChest = Z.openChest, ev = Z.ev, hud = Z.hud, PMAX = 900;
   Object.assign(Z, {
     wolves: [], dog: null,
-    xinit(im) { xinit.call(this, im); for (const k in WOLF) this.misc['w' + k] = im(WOLF[k](), k === 'leg' ? 24 : 6); },
+    xinit(im) { xinit.call(this, im); },
     xreset() { this.dog = null; this.wolves = []; xreset.call(this); this.p.fruit = this.p.fruit || 0; this.p.pet = this.p.pet || 0; if (this.p.pet > 0) this.dog = this.pup(this.p.x + 3, this.p.z + 3); },
     pup(x, z) { return { x, z, y: this.g(x, z), yaw: 0, ph: 0, v: 0, cd: 2, at: 0, a: Math.random() * 6, tq: 0 }; },
     fruit(c) { if (this.demo || Math.random() > c) return; this.p.fruit++; toast('Item raro: fruta-do-lobo', 0, 'big'); toast('Dê a um lobo-guará para domesticar', 0, 'good'); Snd.play('fly'); },
@@ -50,12 +50,7 @@ KEEP.push('fruit', 'pet');
       if (p.pet <= 0) { p.pet = 0; this.dog = null; toast('Os zumbis mataram seu lobo-guará', 0, 'bad'); Snd.play('over'); for (let i = 0; i < 16; i++) puff(w.x, w.y + 0.8, w.z, rnd(4), 2 + Math.random() * 3, rnd(4), 0.4, 0.8); }
     },
     xdraw(o, put, F) {
-      xdraw.call(this, o, put, F); const M = this.root, list = this.dog ? [...this.wolves, this.dog] : this.wolves;
-      for (const w of list) {
-        const s = Math.sin(w.ph * 1.7), run = clamp(w.v / 9, 0, 1), am = clamp(w.v / 3, 0, 1) * (0.35 + run * 0.45), lun = Math.sin(w.at * 3.14); o.position.set(w.x, w.y + Math.abs(s) * run * 0.12 + lun * 0.25, w.z); o.rotation.set(lun * 0.25 + s * run * 0.09, w.yaw, 0, 'YXZ'); o.scale.setScalar(1.12); o.updateMatrix(); M.copy(o.matrix); o.scale.setScalar(1); o.rotation.order = 'XYZ';
-        o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); put(this.misc.wbody, 'wbody'); o.position.set(0, 1.48, -0.68); o.rotation.set(-lun * 0.5 + Math.sin(time * 1.3 + w.a) * 0.06, w.v < 1 ? Math.sin(time * 0.7 + w.a) * 0.5 : 0, 0); put(this.misc.whead, 'whead'); o.position.set(0, 1.08, 0.52); o.rotation.set(-run * 0.7, Math.sin(time * 5 + w.a) * 0.25, 0); put(this.misc.wtail, 'wtail');
-        for (const [x, z, f] of [[0.13, -0.36, 0], [-0.13, -0.36, 3.14 - run * 2.4], [0.13, 0.38, 3.14], [-0.13, 0.38, run * 2.4]]) { o.position.set(x, 0.9, z); o.rotation.set(Math.sin(w.ph * 1.7 + f) * am, 0, 0); put(this.misc.wleg, 'wleg'); }
-      } M.identity(); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0);
+      xdraw.call(this, o, put, F); for (const w of this.dog ? [...this.wolves, this.dog] : this.wolves) this.loboA(w, o, put);
     },
     hud() { hud.call(this); const p = this.p; $('zpet').hidden = !(p.pet > 0 || p.fruit > 0); this.set('zpet', p.pet > 0 ? 'Lobo-guará ' + Math.ceil(p.pet / PMAX * 100) + '%' : 'Fruta-do-lobo ' + p.fruit); },
   });
