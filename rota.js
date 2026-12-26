@@ -10,11 +10,15 @@
     lin = fim; if (lin >= N) { novo.getContext('2d').putImageData(novo.I, 0, 0); ti = novo; tx = nx; tz = nz; novo = null; }
   };
 
+  const mhtml = Z.mhtml;
   Object.assign(Z, {
+    // na campanha só existe uma lista: a da história. Os desafios soltos ficam para o modo livre e o online
+    naCamp() { return !save.livre && !this.net && !!this.hist && this.hist.m < CAMP.length; },
+    mhtml() { return this.naCamp() ? '' : mhtml.call(this); },
     // o próximo passo: missão escolhida no mapa ou a da campanha
     guiaT() {
       const T = this.rt, P = this.prox && this.prox(), o = $('zobj'), s = this.passo && this.passo(); if (T && T.t !== 'hist') return { x: T.x, z: T.z, t: T.d || T.n, c: T.n, l: this.rl ? this.rdist() : T.l, r: T.r, cor: T.t === 'mark' ? '#5fe0ff' : T.t === 'ord' ? '#ffd23f' : '#c99aff' };
-      if (P) return { x: P.x, z: P.z, t: P.faz, c: P.nome, l: T && this.rl ? this.rdist() : P.d, r: 6, cor: LAR }; if (T) return { x: T.x, z: T.z, t: s && o.children[2].textContent || T.d, c: T.n, l: this.rl ? this.rdist() : T.l, r: T.r, cor: LAR }; return s ? { t: o.children[2].textContent || s.o, c: this.mis().t, cor: LAR } : null;
+      if (P) return { x: P.x, z: P.z, t: P.faz, c: this.naCamp() ? `Missão ${this.hist.m + 1} de ${CAMP.length}: ${P.nome}` : P.nome, l: T && this.rl ? this.rdist() : P.d, r: 6, cor: LAR }; if (T) return { x: T.x, z: T.z, t: s && o.children[2].textContent || T.d, c: T.n, l: this.rl ? this.rdist() : T.l, r: T.r, cor: LAR }; return s ? { t: o.children[2].textContent || s.o, c: this.mis().t, cor: LAR } : null;
     },
     hud() {
       O.hud.call(this); const G = this.demo ? null : this.guiaT(), p = this.p; faixa.hidden = !G || !!this.build; if (this.demo) return;
@@ -23,6 +27,7 @@
       if (vez++ % 2 === 0) this.mini(G);
     },
     mini(G) {
+      const cedo = this.naCamp() && this.hist.m < 4; // no primeiro capítulo, um alvo só no mapa
       const p = this.p, x = cv.getContext('2d'), al = this.fly || this.car ? 125 : 68; zoom += (al - zoom) * 0.12; chao(p); const e = S / 2 / zoom, H = S / 2, sn = Math.sin(p.yaw), co = Math.cos(p.yaw), P = (a, b) => { a -= p.x; b -= p.z; return [H + (a * co - b * sn) * e, H + (a * sn + b * co) * e]; };
       x.setTransform(cv.width / S, 0, 0, cv.width / S, 0, 0); x.fillStyle = '#9a7d58'; x.fillRect(0, 0, S, S); x.save(); x.translate(H, H); x.rotate(p.yaw); x.scale(e, e); if (ti) x.drawImage(ti, tx - p.x - LADO_T / 2, tz - p.z - LADO_T / 2, LADO_T, LADO_T);
       if (Terrain.bw(-p.z, p.x)[1] > 0.3) { x.strokeStyle = '#565a60'; x.lineWidth = 9; x.beginPath(); const R = zoom * 1.4; for (let i = Math.floor((p.x - R) / 60); i <= Math.ceil((p.x + R) / 60); i++) for (let j = Math.floor((-p.z - R) / 60); j <= Math.ceil((-p.z + R) / 60); j++) { const X = i * 60, D = j * 60; if (Terrain.bw(D, X)[1] < 0.75) continue; if (Terrain.bw(D, X + 60)[1] > 0.75) { x.moveTo(X - p.x, -D - p.z); x.lineTo(X + 60 - p.x, -D - p.z); } if (Terrain.bw(D + 60, X)[1] > 0.75) { x.moveTo(X - p.x, -D - p.z); x.lineTo(X - p.x, -D - 60 - p.z); } } x.stroke(); }
@@ -31,7 +36,7 @@
       if (G && G.x !== undefined && G.l > 4) { x.lineJoin = x.lineCap = 'round'; for (const [w, k] of [[9, 'rgba(20,14,8,.75)'], [5, G.cor]]) { x.lineWidth = w; x.strokeStyle = k; x.beginPath(); x.moveTo(H, H); for (const q of this.rl && this.rt ? this.rl : [[G.x, G.z]]) x.lineTo(...P(q[0], q[1])); x.stroke(); } }
       const bola = (a, b, r, k, bd = '#1a1410') => { x.fillStyle = k; x.strokeStyle = bd; x.lineWidth = 2; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.stroke(); };
       for (const q of this.zs) { if (q.dead) continue; const [a, b] = P(q.x, q.z); if (a > 0 && b > 0 && a < S && b < S) bola(a, b, q.k === 'boss' ? 7 : 4, '#ff3b2a'); }
-      const L = this.extras2 ? this.extras2().filter(q => !q.feita) : this.robjs().filter(q => q.t === 'sec' && !q.ok && q.l < 260); L.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); for (const q of L.slice(0, 3)) { let [a, b] = P(q.x, q.z); if (G && Math.hypot(q.x - G.x, q.z - G.z) < 3) continue; a = clamp(a, 12, S - 12); b = clamp(b, 12, S - 12); bola(a, b, 8, '#8d5fd0', '#fff'); x.fillStyle = '#fff'; x.font = '800 13px Figtree,sans-serif'; x.textAlign = 'center'; x.fillText('?', a, b + 4.5); }
+      const L = this.extras2 ? this.extras2().filter(q => !q.feita) : this.robjs().filter(q => q.t === 'sec' && !q.ok && q.l < 260); L.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); for (const q of cedo ? [] : L.slice(0, 3)) { let [a, b] = P(q.x, q.z); if (G && Math.hypot(q.x - G.x, q.z - G.z) < 3) continue; a = clamp(a, 12, S - 12); b = clamp(b, 12, S - 12); bola(a, b, 8, '#8d5fd0', '#fff'); x.fillStyle = '#fff'; x.font = '800 13px Figtree,sans-serif'; x.textAlign = 'center'; x.fillText('?', a, b + 4.5); }
       if (this.sup) { let [a, b] = P(this.sup.x, this.sup.z); a = clamp(a, 11, S - 11); b = clamp(b, 11, S - 11); x.fillStyle = '#ffd23f'; x.strokeStyle = '#1a1410'; x.lineWidth = 2; x.fillRect(a - 7, b - 7, 14, 14); x.strokeRect(a - 7, b - 7, 14, 14); }
       if (this.net && this.rd) for (const A of this.rd.pl.values()) if (A.on) { const [a, b] = P(A.x, A.z); bola(clamp(a, 10, S - 10), clamp(b, 10, S - 10), 8, REDE.cores[A.slot] || '#fff', '#fff'); }
       if (G && G.x !== undefined) { let [a, b] = P(G.x, G.z); const f = a < 18 || b < 18 || a > S - 18 || b > S - 18, g = Math.atan2(b - H, a - H); if (f) { const m = Math.max(Math.abs(a - H), Math.abs(b - H)) / (H - 19); a = H + (a - H) / m; b = H + (b - H) / m; } const pul = 1 + 0.12 * Math.sin(this.t * 5); x.save(); x.translate(a, b); if (f) { x.save(); x.rotate(g); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(20, 0); x.lineTo(9, -9); x.lineTo(9, 9); x.fill(); x.restore(); } x.scale(pul, pul); x.rotate(Math.PI / 4); x.fillStyle = G.cor; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.rect(-10, -10, 20, 20); x.fill(); x.stroke(); x.rotate(-Math.PI / 4); x.fillStyle = '#22180c'; x.font = '800 20px Figtree,sans-serif'; x.textAlign = 'center'; x.fillText('!', 0, 7); x.restore(); }
@@ -61,8 +66,10 @@
 #zprox{--k:${LAR};order:-1;position:relative;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(320px,42vw);margin:8px 0 0;padding:9px 16px 9px 10px;border-radius:14px;background:rgba(18,20,22,.74);color:#fff}#zprox[hidden]{display:none}
 #zprox span{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--k)}#zprox svg{width:28px;height:28px;fill:#22180c;transition:transform .12s linear}#zprox.la svg{display:none}#zprox.la span::after{content:"!";color:#22180c;font:800 28px/1 "Barlow Semi Condensed",Figtree,sans-serif;text-shadow:none}
 #zprox div{display:block;min-width:0}#zprox small{display:block;font:700 14px/1.15 "Barlow Semi Condensed",Figtree,sans-serif;color:var(--k)}#zprox strong{display:block;font:800 20px/1.12 "Barlow Semi Condensed",Figtree,sans-serif;color:#fff}#zprox b{font:800 18px/1.2 "Barlow Semi Condensed",Figtree,sans-serif;color:#ffd9a3}
+#zhud.cel.hcart :is(#zprox,#ztip){visibility:hidden}
+#zhud.cel #zcart{top:var(--t,10px)!important;left:calc(50% + 34px)!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;min-width:0;max-width:min(300px,42vw)!important;margin:0!important;padding:6px 16px!important}#zhud.cel #zcart>*{margin:0;line-height:1.2}#zhud.cel #zcart strong{font-size:18px}#zhud.cel #zcart>:nth-child(3){font-size:13px}#zhud.cel #zcart>:nth-child(4){font-size:12px}@media(orientation:portrait){#zhud.cel #zcart{left:50%!important;top:calc(var(--t) + 132px)!important;max-width:88vw!important}}
 #zhud.cel #zmini{width:104px;height:104px;border-radius:14px}
-#zhud.cel #zprox{position:fixed;left:50%;top:var(--t);transform:translateX(-50%);margin:0;padding:5px 14px 5px 6px;gap:9px;max-width:min(300px,38vw);border-radius:26px;background:rgba(14,18,22,.6)}#zhud.cel #zprox span{width:36px;height:36px}#zhud.cel #zprox svg{width:21px;height:21px}#zhud.cel #zprox small{display:none}#zhud.cel #zprox strong{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#zhud.cel #zprox b{font-size:15px}
+#zhud.cel #zprox{position:fixed;left:50%;top:var(--t);transform:translateX(-50%);margin:0;padding:5px 14px 5px 6px;gap:9px;max-width:min(300px,38vw);border-radius:26px;background:rgba(14,18,22,.6)}#zhud.cel #zprox span{width:36px;height:36px}#zhud.cel #zprox svg{width:21px;height:21px}#zhud.cel #zprox small{font-size:12px}#zhud.cel #zprox strong{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#zhud.cel #zprox b{font-size:15px}
 @media(orientation:landscape) and (max-width:700px){#zhud.cel #zmini{width:88px;height:88px}#zhud.cel #zcheio{display:none!important}#zhud.cel #zprox{max-width:36vw;left:calc(50% + 6px)}}
 @media(orientation:portrait){#zhud.cel #zprox{top:calc(var(--t) + 132px);max-width:88vw}}`;
 }

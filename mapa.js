@@ -1,6 +1,6 @@
 // Mapa grande novo, caminho pontilhado até a missão (mapa e radar), lista de secretas e cartão do objetivo.
 {
-  const { xinit, xreset, xstep, xbind, hud, stop, map } = Z, LADO = 640, COR = { hist: '#e2301c', sec: '#c04be0', ord: '#ffc83a', lug: '#0b9aa6', mark: '#5fe0ff' };
+  const { xinit, xreset, xstep, xbind, hud, stop, map } = Z, LADO = 640, COR = { loc: '#2fbf71', casa: '#8a5a2c', hist: '#ff9d2e', sec: '#c04be0', ord: '#ffc83a', lug: '#0b9aa6', mark: '#5fe0ff' };
   Object.assign(Z, {
     mv: null, rsel: null, rl: null, rlT: 0,
     xinit(im) {

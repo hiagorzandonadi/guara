@@ -132,7 +132,7 @@ Object.assign(Z, {
   act() { return MISSIONS.map((m, i) => i).filter(i => !save.zq.ok[i]).slice(0, 3); },
   text(i) { const m = MISSIONS[i], n = this.goal(i); return save.zq.lv ? m[1].replace(/\bum baú\b/, n + ' baús').replace(/[\d.]+/, fmt(n)) : m[1]; },
   ev(k, n = 1) {
-    if (this.demo || mode === 'zover') return; const q = save.zq; for (const i of this.act()) { if (MISSIONS[i][0] !== k) continue; q.n[i] = (q.n[i] || 0) + n; if (q.n[i] >= this.goal(i)) { q.ok[i] = 1; const f = 20 + q.lv * 10; save.feathers += f; this.p.kits++; this.score += 1500; toast('Missão cumprida', 1500, 'big'); toast(`+${f} penas, +1 kit de vida`, 0, 'good'); Snd.play('fly'); store(); } }
+    if (this.demo || mode === 'zover' || this.naCamp && this.naCamp()) return; const q = save.zq; for (const i of this.act()) { if (MISSIONS[i][0] !== k) continue; q.n[i] = (q.n[i] || 0) + n; if (q.n[i] >= this.goal(i)) { q.ok[i] = 1; const f = 20 + q.lv * 10; save.feathers += f; this.p.kits++; this.score += 1500; toast('Missão cumprida', 1500, 'big'); toast(`+${f} penas, +1 kit de vida`, 0, 'good'); Snd.play('fly'); store(); } }
     if (MISSIONS.every((m, i) => q.ok[i])) save.zq = { lv: q.lv + 1, n: {}, ok: {} };
   },
   mhtml() { return this.act().map(i => `<li><span>${this.text(i)}</span><b>${fmt(Math.floor(save.zq.n[i] || 0))}/${fmt(this.goal(i))}</b></li>`).join(''); },

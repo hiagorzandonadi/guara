@@ -23,7 +23,7 @@
     const x = bus.getContext('2d'), c = -yaw * G, px = LAR / 190, dif = a => ((a - c) % 360 + 540) % 360 - 180; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, LAR, 46); x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 5;
     for (let a = 0; a < 360; a += 15) { const d = dif(a); if (Math.abs(d) > 95) continue; x.globalAlpha = clamp((95 - Math.abs(d)) / 38, 0, 1); x.fillStyle = '#fff'; const r = a % 45 === 0; x.font = (r ? '800 25px' : '600 16px') + ' "Barlow Semi Condensed",Figtree,sans-serif'; if (!r) x.globalAlpha *= 0.78; x.fillText(r ? ROSA[a / 45] : a, LAR / 2 + d * px, r ? 26 : 23); }
     x.globalAlpha = 1; x.fillStyle = '#fff'; x.fillRect(LAR / 2 - 1, 33, 2, 8);
-    for (const [a, cor] of M) { const X = LAR / 2 + clamp(dif(a * G), -88, 88) * px; x.save(); x.translate(X, 37); x.rotate(Math.PI / 4); x.fillStyle = cor; x.fillRect(-5, -5, 10, 10); x.restore(); }
+    for (const [a, cor, t = 5, g = 1] of M) { const X = LAR / 2 + clamp(dif(a * G), -88, 88) * px; x.save(); x.translate(X, 37); x.rotate(g * Math.PI / 4); x.fillStyle = cor; x.fillRect(-t, -t, t * 2, t * 2); x.restore(); }
   };
 
   Object.assign(Z, {
@@ -41,8 +41,8 @@
       if (u.pcv !== v) { u.pcv = v; const V = $('zvida').children; V[0].querySelector('b').textContent = hp; V[0].querySelector('i').style.width = clamp(p.hp / p.max, 0, 1) * 100 + '%'; V[0].classList.toggle('mal', p.hp < p.max * 0.35); V[1].querySelector('b').textContent = f; V[1].querySelector('i').style.width = f + '%'; V[1].classList.toggle('mal', f < 30); }
       const l = u.zleft || '', d = (u.zwave || '') + (l ? ', ' + l[0].toLowerCase() + l.slice(1) : ''); this.set('zdia', d); this.set('zpts', (u.zscore || '0') + ' pontos' + (u.zmult ? ' ' + u.zmult : ''));
       const a = this.build ? '' : u.zammo || ''; if (u.pca !== a) { u.pca = a; const q = a.split('/'); $('zam').innerHTML = q.length > 1 ? `${q[0]}<small>${q[1]}</small>` : a.length > 2 ? `<em>${a}</em>` : a; }
-      if (na-- <= 0) { na = 6; alvo = this.alvo && this.passo && this.passo() ? this.alvo() : null; const e = $('zobj').children[2], t = alvo ? alvo[2] < 1000 ? Math.round(alvo[2]) + ' m' : (alvo[2] / 1000).toFixed(1).replace('.', ',') + ' km' : ''; if (e.dataset.d !== t) e.dataset.d = t; }
-      const rumo = (x, z) => Math.atan2(x - p.x, p.z - z), M = []; if (this.net) for (const P of this.rd.pl.values()) if (P.on) M.push([rumo(P.x, P.z), REDE.cores[P.slot]]); if (this.mark2) M.push([rumo(this.mark2[0], this.mark2[1]), '#5fe0ff']); if (this.sup) M.push([rumo(this.sup.x, this.sup.z), '#ffe27a']); if (this.rl && this.rl.length) { const q = this.rl[this.rl.length - 1]; M.push([rumo(q[0], q[1]), '#ffd23f']); } if (alvo) M.push([rumo(alvo[0], alvo[1]), '#ff9d2e']);
+      if (na-- <= 0) { na = 6; alvo = this.foco ? this.alvo() : null; const e = $('zobj').children[2], t = alvo ? alvo[2] < 1000 ? Math.round(alvo[2]) + ' m' : (alvo[2] / 1000).toFixed(1).replace('.', ',') + ' km' : ''; if (e.dataset.d !== t) e.dataset.d = t; }
+      const rumo = (x, z) => Math.atan2(x - p.x, p.z - z), M = []; if (this.net) for (const P of this.rd.pl.values()) if (P.on) M.push([rumo(P.x, P.z), REDE.cores[P.slot]]); if (this.mark2) M.push([rumo(this.mark2[0], this.mark2[1]), '#5fe0ff']); if (this.sup) M.push([rumo(this.sup.x, this.sup.z), '#ffe27a']); if (this.rl && this.rl.length) { const q = this.rl[this.rl.length - 1]; M.push([rumo(q[0], q[1]), '#ffd23f']); } if (this.hbus && !this.net) { M.length = 0; for (const q of this.hbus()) M.push([rumo(q[0], q[1]), q[2], q[3], q[4]]); } else if (alvo) M.push([rumo(alvo[0], alvo[1]), '#ff9d2e']);
       pintaBus(p.yaw, M); pintaMapa(p);
     },
     xbind() {
