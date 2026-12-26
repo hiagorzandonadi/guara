@@ -20,7 +20,7 @@ Snd.skid = function (v) { // raspada contínua, segue a velocidade
     xinit(im) { xinit.call(this, im); this.legs = new THREE.Mesh(LEGS(), M.obj); this.legs.frustumCulled = false; this.legs.visible = false; scene.add(this.legs); },
     xreset() { xreset.call(this); this.sl = null; this.slk = this.slr = this.slf = this.slb = 0; Snd.skid(0); },
     slideGo() {
-      const p = this.p, v = Math.hypot(p.vx, p.vz); if (this.car || this.fly || this.climb || this.G.board) return; if (this.sl) { if (this.sl.t > 0.25) this.slideEnd(); return; } if (p.air) { this.slb = 0.3; return; } if (p.scd > 0 || v < 4.5) return;
+      const p = this.p, v = Math.hypot(p.vx, p.vz); if (this.car || this.fly || this.climb || this.G.board) return; if (this.sl) { if (this.sl.t > 0.25) this.slideEnd(); return; } if (p.air) { this.slb = this.touch ? 0.3 : 0; return; } if (p.scd > 0 || v < 4.5) return;
       const n = Math.max(v, Math.min(v * 1.25 + 3.2, 15.5 * Math.min(p.spd, 1.4))); p.vx *= n / v; p.vz *= n / v; this.slm = Math.atan2(-p.vx, -p.vz); this.sl = { t: 0, air: 0, lean: 0 }; p.slide = 1; this.slb = 0; this.hits = new Set(); this.ev('slide'); if (!this.demo) Snd.play('slidein');
       for (let i = 0; i < 12; i++) puff(p.x + rnd(0.8), p.y + 0.1, p.z + rnd(0.8), rnd(4) - p.vx * 0.15, 0.8 + Math.random() * 2, rnd(4) - p.vz * 0.15, 0.6, 0.6);
     },
@@ -36,9 +36,9 @@ Snd.skid = function (v) { // raspada contínua, segue a velocidade
             const k = this.keys, mx = clamp((k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0) + (this.joy ? this.joy.x : 0), -1, 1), old = this.slm, dy = Math.atan2(Math.sin(p.yaw - old), Math.cos(p.yaw - old)); let m = Math.atan2(-vx, -vz);
             m += -mx * 1.15 * dt + (Math.abs(dy) < 1.5 ? clamp(dy * 3.2, -1.5, 1.5) * dt : 0); lean = clamp((m - Math.atan2(-vx, -vz)) / dt, -1.6, 1.6);
             const sx = -Math.sin(m), sz = -Math.cos(m), gr = p.air ? 0 : (this.g(p.x + sx * 0.6, p.z + sz * 0.6) - this.g(p.x - sx * 0.6, p.z - sz * 0.6)) / 1.2, wet = this.g(p.x, p.z) < -0.1 ? 9 : 0;
-            v = clamp(v - (gr * 15 + (p.air ? 0 : on.t < 0.22 ? 1.5 : 5.2 + Math.min(on.t, 2) * 2.2 + wet)) * dt, 0, 21); p.vx = sx * v; p.vz = sz * v; this.slm = m;
+            v = clamp(v - (gr * 15 + (p.air ? 0 : on.t < 0.22 ? 1.5 : 5.2 + Math.min(on.t, 2) * 2.2 + wet)) * dt, 0, 17); p.vx = sx * v; p.vz = sz * v; this.slm = m;
             if (!p.air && Math.random() < dt * 45) { const s = Math.random() < 0.5 ? -1 : 1; puff(p.x + sx * 0.9 - sz * s * 0.3, p.y + 0.08, p.z + sz * 0.9 + sx * s * 0.3, -sz * s * (1 + v * 0.16) + sx * v * 0.3, 0.6 + Math.random() * v * 0.12, sx * s * (1 + v * 0.16) + sz * v * 0.3, 0.35, 0.5); }
-            if (v < 4.3) this.slideEnd();
+            if (v < 4.3 || on.t > (gr < -0.12 ? 2.4 : 1.3)) this.slideEnd();
           }
         }
       }

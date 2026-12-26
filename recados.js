@@ -4,7 +4,7 @@
   Object.assign(Z, {
     xbind() {
       xbind.call(this); if (save.nohelp === undefined) save.nohelp = true; // a lista de atalhos começa fechada: J abre
-      const r = document.createElement('div'); r.id = 'zrec'; $('zprox').after(r); for (const k of ['zfeito', 'zaviso', 'zcart', 'zloc', 'zradio', 'zguia', 'ztoasts']) if ($(k)) r.append($(k));
+      const r = document.createElement('div'); r.id = 'zrec'; $('zprox').after(r); for (const k of ['zfeito', 'zaviso', 'zcart', 'zloc', 'zguia', 'ztoasts']) if ($(k)) r.append($(k));
     },
     // a faixa do próximo passo já diz qual é a missão: o cartão repetido não aparece, e o do capítulo mostra só o nome
     hcartao(a, b, c, d) { if (/^Missão /.test(a)) return; hcartao.call(this, a, b, /^(Capítulo|Feito)/.test(a) ? '' : c, d); },

@@ -228,7 +228,7 @@ const VAZIA = () => ({ kill: 0, head: 0, night: 0, chest: 0, boss: 0, tree: 0, b
 
   // ---------- a tela da mochila (entra depois do bag.js) ----------
   const TELA = {
-    openBox(b) { if (this.guest) return toast('Esse baú é de quem abriu a sala', 0, 'bad'); if (!b.items) b.items = []; while (b.items.length < BOXN) b.items.push(0); this.box = b; Snd.play('bau', 0); this.inv(true); },
+    openBox(b) { if (!b.items) b.items = []; while (b.items.length < BOXN) b.items.push(0); this.box = b; Snd.play('bau', 0); this.inv(true); },
     cell(z, it, x = '', key = '') { const n = it && it.n, r = it && kindOf(it) === 'gun' && it.m && it.m.rar || 0, ic = it && iconOf(it); return `<button class="cell ${x} ${r ? 'rar' + r : ''} ${z === this.sel ? 'sel' : ''} ${z === this.pul ? 'pul' : ''} ${it ? '' : 'vaz'}" id="z-${z.replace(':', '-')}" data-z="${z}" title="${it ? nameOf(it) : ''}" aria-label="${it ? nameOf(it) : 'Espaço vazio'}">${key ? `<small>${key}</small>` : ''}${it ? ic ? `<img alt="" draggable="false" class="${kindOf(it) === 'gun' ? 'lon' : ''}" src="${ic}">` : `<em>${nameOf(it).split(' ×')[0]}</em>` : ''}${n ? `<b>${n}</b>` : ''}</button>`; },
     bag() {
       const p = this.p, B = $('zbag'), box = this.box, it = this.peek(this.sel), k = it && kindOf(it), sg = this.selGun(), inC = /^c\d/.test(this.sel), inH = H(this.sel), A = [], cheio = L => L.filter(s => s).length;

@@ -1,4 +1,4 @@
-// Para onde ir: minimapa limpo, faixa com o próximo passo e setas no chão até lá.
+// Para onde ir: minimapa limpo, faixa com o próximo passo e um rastro claro e fraco no chão.
 {
   const O = { hud: Z.hud, xbind: Z.xbind, xinit: Z.xinit, xdraw: Z.xdraw, xreset: Z.xreset }, S = 200, N = 72, LADO_T = 330, LAR = '#ff9d2e';
   let cv, faixa, ti = null, novo = null, lin = 0, tx = 1e9, tz = 1e9, nx = 0, nz = 0, vez = 0, ch = '', zoom = 72;
@@ -45,12 +45,12 @@
     },
     xreset() { O.xreset.call(this); ti = novo = null; tx = 1e9; ch = ''; },
     xinit(im) {
-      O.xinit.call(this, im); const g = GLOW(2.6, 1.25, 0.22), b = s => glowPart(Box(0.16, 0.03, 0.62), g, { p: [s * 0.2, 0, 0], r: [0, s * 0.72, 0] }); this.misc.setaR = im(merge([b(1), b(-1)]), 14); this.misc.setaR.layers.set(0);
+      O.xinit.call(this, im); const b = s => part(Box(0.05, 0.01, 0.3), '#ffffff', { p: [s * 0.095, 0, 0], r: [0, s * 0.72, 0] }); this.misc.setaR = im(merge([b(1), b(-1)]), 6, new THREE.MeshBasicMaterial({ color: 0xfff3dc, transparent: true, opacity: 0.4, depthWrite: false })); this.misc.setaR.castShadow = this.misc.setaR.receiveShadow = false; this.misc.setaR.layers.set(0);
     },
     // setas no chão, andando na direção do objetivo
     xdraw(o, put, F) {
-      O.xdraw.call(this, o, put, F); const L = this.rl, p = this.p; if (this.demo || !L || !this.rt || this.fly || save.trilha === 0 || this.car && this.aeroDe(this.car) && (this.car.alt || 0) > 1) return; const pas = this.car ? 7 : 3.4, fim = this.car ? 80 : 34; let s = pas * (0.8 + (this.t * 0.55) % 1), c = [p.x, p.z], ac = 0, n = 0;
-      for (const q of L) { const dx = q[0] - c[0], dz = q[1] - c[1], l = Math.hypot(dx, dz); while (s <= ac + l && s < fim && n < 13) { const f = (s - ac) / (l || 1), x = c[0] + dx * f, z = c[1] + dz * f, h = Math.max(this.g(x, z), 0), k = Math.min((s - 1.5) / 3, (fim - s) / 8, 1) * (this.car ? 2.2 : 1); if (k > 0.05) { o.position.set(x, h + 0.3 * k, z); o.rotation.set(0.5 + Math.atan((Math.max(this.g(x + dx / l, z + dz / l), 0) - h)), Math.atan2(-dx, -dz), 0, 'YXZ'); o.scale.setScalar(k * 1.35); put(this.misc.setaR, 'setaR'); n++; } s += pas; } ac += l; c = q; if (s >= fim) break; }
+      O.xdraw.call(this, o, put, F); const L = this.rl, p = this.p; if (this.demo || !L || !this.rt || this.fly || this.car || save.trilha === 0) return; const pas = 2.6, fim = 15; let s = pas * (0.9 + (this.t * 0.3) % 1), c = [p.x, p.z], ac = 0, n = 0;
+      for (const q of L) { const dx = q[0] - c[0], dz = q[1] - c[1], l = Math.hypot(dx, dz); while (s <= ac + l && s < fim && n < 5) { const f = (s - ac) / (l || 1), x = c[0] + dx * f, z = c[1] + dz * f, h = Math.max(this.g(x, z), 0), k = Math.min((s - 1.5) / 2, (fim - s) / 5, 1); if (k > 0.05) { o.position.set(x, h + 0.09, z); o.rotation.set(Math.atan((Math.max(this.g(x + dx / l, z + dz / l), 0) - h)), Math.atan2(-dx, -dz), 0, 'YXZ'); o.scale.setScalar(k); put(this.misc.setaR, 'setaR'); n++; } s += pas; } ac += l; c = q; if (s >= fim) break; }
       o.scale.setScalar(1); o.rotation.set(0, 0, 0, 'XYZ');
     },
     xbind() {
