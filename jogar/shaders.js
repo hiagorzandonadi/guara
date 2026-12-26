@@ -4,13 +4,13 @@ const U = {
   uT: { value: 0 }, uSun: { value: V3(0.32, 0.27, -1).normalize() },
   cTop: { value: V3() }, cHor: { value: V3() }, cSun: { value: V3() }, cSand: { value: V3() },
   cShade: { value: V3() }, cDeep: { value: V3() }, cShal: { value: V3() }, uNight: { value: 0 }, uFl: { value: 0 },
-  uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uWet: { value: 0 }, uFog: { value: 1 }, uMist: { value: 0 }, uBolt: { value: 0 }, uTor: { value: 0 }, uDir: { value: V3(0, 0, -1) }, uTP: { value: V3() }, uSh: { value: null }, uShM: { value: new THREE.Matrix4() }, uShO: { value: 0 },
+  uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uWet: { value: 0 }, uFog: { value: 1 }, uLon: { value: 1 }, uMist: { value: 0 }, uBolt: { value: 0 }, uTor: { value: 0 }, uDir: { value: V3(0, 0, -1) }, uTP: { value: V3() }, uSh: { value: null }, uShM: { value: new THREE.Matrix4() }, uShO: { value: 0 },
 };
 Object.assign(U, LUZ.u);
 
 const COMMON = `
 precision highp float;
-uniform float uT,uNight,uFl,uWet,uFog,uMist,uBolt,uTor; uniform vec3 uDir,uTP,uSun,cTop,cHor,cSun,cSand,cShade,cDeep,cShal;
+uniform float uT,uNight,uFl,uWet,uFog,uLon,uMist,uBolt,uTor; uniform vec3 uDir,uTP,uSun,cTop,cHor,cSun,cSand,cShade,cDeep,cShal;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 #ifdef LEVE
 uniform sampler2D uRn;

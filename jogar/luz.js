@@ -61,7 +61,11 @@ LUZ.u.uNz.value = (() => {
 const LUZ_COMUM = `
 uniform vec3 uSC,uAC,uGC,uNuv; uniform vec4 uGlo,uDyn[4]; uniform vec4 uCasa; uniform vec2 uCasB; uniform float uCob,uPo,uLeve;
 // sombra das nuvens andando pelo chão
+#ifdef POBRE
+float cloudS(vec3 w){return 1.-.18*uCob*(1.-uNight);}
+#else
 float cloudS(vec3 w){return 1.-.5*smoothstep(.52,.8,noise(w.xz*.0065+uT*vec2(.02,.008))*.72+noise(w.xz*.021+uT*.024)*.28+uCob*.12)*(1.-uNight);}
+#endif
 // lanterna, fogo por perto e clarão do tiro: luz que chega em w (linear)
 vec3 torch(vec3 w,vec3 N){if(uTor<.01)return vec3(0.);vec3 L=uTP-w;float d=length(L);L/=d;float s=dot(-L,uDir);
   return vec3(1.,.93,.79)*uTor*3.6*(smoothstep(.9,.985,s)+.13*smoothstep(.55,.95,s))*(.12+.88*max(dot(N,L),0.))/(1.+d*d*.028)*smoothstep(85.,40.,d)*smoothstep(.2,1.6,d)*(.3+.7*smoothstep(1.,8.,d));}
@@ -77,7 +81,7 @@ vec3 skyBase(vec3 d){
 // névoa: some na distância e se deita nas baixadas, com a cor do céu daquele lado
 vec3 fogged(vec3 c,vec3 wp){
   vec3 v=wp-cameraPosition; float l=length(v); v/=l; c*=1.+uBolt*1.4;
-  float f=1.-exp(-pow(l*uFog/470.,1.75)), k=v.y*.11; k=abs(k)<1e-4?1e-4:k; float ba=exp(-max(cameraPosition.y,0.)*.11)*clamp((1.-exp(-l*k))/k,0.,600.);
+  float f=1.-exp(-pow(l*uFog*uLon/470.,1.75)), k=v.y*.11; k=abs(k)<1e-4?1e-4:k; float ba=exp(-max(cameraPosition.y,0.)*.11)*clamp((1.-exp(-l*k))/k,0.,600.);
   f=1.-(1.-f)*exp(-ba*(.0006+uMist*.012+uPo*.02)); f=min(f,1.);
 #ifdef LEVE
   float h2=max(v.y,.02),z2=dot(v.xz,uSun.xz)*inversesqrt(dot(v.xz,v.xz)*dot(uSun.xz,uSun.xz)+1e-4)*.5+.5; vec3 s2=mix(cHor,cTop,1.-exp(-h2*3.6)); return mix(c,mix(s2,uGlo.rgb,uGlo.a*exp(-h2*6.5)*z2*z2*z2*.72),f);
@@ -96,6 +100,9 @@ vec3 luz(vec3 al,vec3 N,vec3 V,vec3 w,float sd,float oc,float ro,float me,float 
   vec3 a=al*al; float nl=dot(N,uSun),nv=max(dot(N,-V),.02); vec3 lado=normalize(vec3(uSun.x,.25,uSun.z));
   vec3 am=mix(uGC,uAC,smoothstep(-.9,.85,N.y)); am+=(uGlo.rgb*uGlo.rgb*uGlo.a*.16+uSC*.035)*(.5+.5*dot(N,lado))*(1.-uNight*.8);
   oc*=casa(w,N); vec3 so=uSC*sd; vec3 li=am*oc+so*max(nl,0.)+so*tr*(.5*max(-nl,0.)+.12)+perto(w,N)+ex;
+#ifdef POBRE
+  return sqrt(max(a*li,0.));
+#endif
   vec3 c=a*(1.-me)*li, F0=mix(vec3(.04),a,me); float r2=ro*ro;
   vec3 H=normalize(uSun-V); float nh=max(dot(N,H),0.),lh=max(dot(uSun,H),.05),q=nh*nh*(r2*r2-1.)+1.; vec3 F=F0+(1.-F0)*pow(1.-lh,5.);
   c+=so*max(nl,0.)*F*min(r2*r2/(q*q),60.)/(4.*max(lh*lh,.1)*(r2+.5));
@@ -145,7 +152,9 @@ void main(){
   // disco: sol de dia, lua com crateras de noite
   if(uNight<.6){c+=uSC*smoothstep(.99962,.99984,s)*3.*(1.-uCob*.8);}
   else {float R=.033,q=acos(min(s,1.))/R;if(q<1.){vec3 X=normalize(cross(vec3(0.,1.,0.),uSun)),Y=cross(uSun,X);vec2 p=vec2(dot(v,X),dot(v,Y))/R;float z=sqrt(1.-q*q),m=texture2D(uNz,p*.16+.31).a*.75+texture2D(uNz,p*.4+.1).g*.35;c=mix(c,cSun*(1.05*smoothstep(.15,.75,m+.2)+.32)*(.62+.38*z),smoothstep(1.,.95,q));}else c+=cSun*.09*exp(-(q-1.)*.55);}
-#ifdef LEVE
+#ifdef POBRE
+  c+=0.;
+#elif defined(LEVE)
   if(v.y>.012){float iy=1./(v.y+.055); vec2 q=v.xz*iy*.085*1.35+vec2(uT*.0011,uT*.0004); vec4 A=texture2D(uNz,q),B=texture2D(uNz,q*3.3); float cv=mix(.6,.16,uCob),b=smoothstep(cv,cv+.4,A.r*.72+texture2D(uNz,q*.37+.5).r*.36)-(1.-B.g)*.34-(1.-B.b)*.12,a=clamp(b*1.9,0.,1.);
     float som=clamp(texture2D(uNz,q+uSun.xz*.02).r*1.1-.25,0.,1.); vec3 m=sqrt((uNuv*(1.+pow(s,5.)*1.7))*(1.25-som*.85)+(uAC*.85+cHor*cHor*.32)*.75); m=mix(skyBase(v),m,exp(-iy*.055)); c=mix(c,m,a*smoothstep(.012,.13,v.y)*(1.-uPo*.95));}
 #else
@@ -179,8 +188,8 @@ vec2 f=floor(mod(gl_FragCoord.xy,4.));float j=fract(52.98*fract(dot(f,vec2(.0671
 for(int i=0;i<12;i++){float t=j+float(i)*2.4,q=(float(i)+.6)/12.,r=R*q*sqrt(q)+px.y;vec3 v=P(u+vec2(cos(t)*k.w/k.z,sin(t))*r)-p;float l=dot(v,v)/(W*W);s+=max(dot(v,n)/W+p.z*.004,0.)/(l+.015)*smoothstep(1.5,.15,l);}
 gl_FragColor=vec4(vec3(clamp(1.-s*.058,0.,1.)),1.);}`);
     this.aoB = m(Object.assign({ t: { value: null } }, du()), 'uniform sampler2D t;' + DP + `void main(){float c=z(u),s=0.,w=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 q=u+(vec2(float(i),float(j))+.5)*px;float e=exp(-abs(z(q)-c)*8./(1.+c*.1));s+=texture2D(t,q).r*e;w+=e;}gl_FragColor=vec4(vec3(s/w),1.);}`);
-    this.fin = m(Object.assign(du(), { px: { value: new THREE.Vector2() }, ao: { value: null }, aoK: { value: 0 }, blood: { value: 0 }, low: { value: 0 }, asp: { value: 1.7 }, sx: { value: new THREE.Vector2() }, t: { value: null }, b: { value: null }, b2: { value: null }, sp: { value: 0 }, st: { value: 0 }, fl: { value: 0 }, sun: { value: V3() }, real: { value: 0 }, dof: { value: 0 }, sua: { value: 0 }, ex: this.ex, tint: { value: LUZ.tint }, sat: { value: 1 }, T: U.uT, noi: U.uNight, sand: U.cSand, shade: U.cShade, sc: { value: V3(1, 0.9, 0.7) } }), DP + `
-uniform sampler2D t,b,b2,ao;uniform float noi,sp,st,fl,T,real,aoK,blood,low,asp,ex,sat,dof,sua;uniform vec2 sx;uniform vec3 sand,shade,sun,tint,sc;
+    this.fin = m(Object.assign(du(), { px: { value: new THREE.Vector2() }, ao: { value: null }, aoK: { value: 0 }, blood: { value: 0 }, low: { value: 0 }, asp: { value: 1.7 }, sx: { value: new THREE.Vector2() }, t: { value: null }, b: { value: null }, b2: { value: null }, sp: { value: 0 }, st: { value: 0 }, fl: { value: 0 }, sun: { value: V3() }, real: { value: 0 }, bri: { value: 1 }, dof: { value: 0 }, sua: { value: 0 }, ex: this.ex, tint: { value: LUZ.tint }, sat: { value: 1 }, T: U.uT, noi: U.uNight, sand: U.cSand, shade: U.cShade, sc: { value: V3(1, 0.9, 0.7) } }), DP + `
+uniform sampler2D t,b,b2,ao;uniform float noi,sp,st,fl,T,real,aoK,blood,low,asp,ex,sat,dof,sua,bri;uniform vec2 sx;uniform vec3 sand,shade,sun,tint,sc;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float lu(vec3 c){return dot(min(c,vec3(1.5)),vec3(.3,.59,.11));}
@@ -203,10 +212,13 @@ L+=texture2D(b,u).rgb*.16+texture2D(b2,u).rgb*.15;
 #ifndef LEVE
 if(sun.z>0.){float ry=0.;vec2 k=(sun.xy-u)/12.;float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));for(int i=0;i<12;i++){vec2 q=u+k*(float(i)+j)*.92;vec3 g=texture2D(b,clamp(q,.002,.998)).rgb;ry+=min(max(g.r,g.g),2.5)*(1.-float(i)/12.);}L+=sc*ry/12.*sun.z*.2*(1.+.6*smoothstep(.9,.0,length((sun.xy-u)*vec2(asp,1.))));}
 #endif
+#ifndef POBRE
 L*=1.-r*.55;
+#endif
+L*=bri;
 L*=tint; float l=dot(L,vec3(.25,.65,.1)); L=max(mix(vec3(l),L,sat*(1.-low*.7)),0.); L*=mix(vec3(1.),vec3(1.14,.82,.78),blood);
 L=mix(L*vec3(.93,1.,1.1),L*vec3(1.035,1.,.95),smoothstep(.02,.55,l));
-o=clamp((L*(2.51*L+.03))/(L*(2.43*L+.59)+.14),0.,1.); o=pow(o,vec3(.4545));
+o=clamp((L*(2.51*L+.03))/(L*(2.43*L+.59)+.14),0.,1.); o=pow(o,vec3(.4545/sqrt(bri)));
 if(st>.001){float a=n(vec2(u.x*3.+T*.8,u.y*5.-T*2.2))*.6+n(vec2(u.x*9.-T*1.4,u.y*14.-T*5.))*.4,m=clamp(st*2.4*(r*1.9+a*.55)-.32*(1.-st),0.,1.);if(st>.98)m=1.;
 o=mix(o,mix(shade*.75,sand*.86,a),m);} o+=fl*vec3(1.,.95,.85)+(h(u*917.+fract(T)*13.)-.5)*.007;
 gl_FragColor=vec4(o,1.);}`);
@@ -223,7 +235,7 @@ gl_FragColor=vec4(o,1.);}`);
   render(scene, cam) {
     const F = this.fin.uniforms, on = this.hi && F.real.value > 0; this.ex.value = LUZ.ex; F.sat.value = LUZ.sat * (1 - 0.2 * (LUZ.sol || 0)); const g = LUZ.u.uGlo.value; F.sc.value.set(g.x, g.y, g.z);
     this.r.setRenderTarget(this.a); this.r.render(scene, cam);
-    if (GR.n) { this.bright.uniforms.t.value = this.a.texture; this.pass(this.bright, this.b1); this.borra(this.b1, this.b2, 1); this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(2 / this.b1.width, 0); this.pass(this.blur, this.c1); this.borra(this.c1, this.c2, 1); this.borra(this.c1, this.c2, 2.2); }
+    if (GR.n > 0) { this.bright.uniforms.t.value = this.a.texture; this.pass(this.bright, this.b1); this.borra(this.b1, this.b2, 1); this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(2 / this.b1.width, 0); this.pass(this.blur, this.c1); this.borra(this.c1, this.c2, 1); this.borra(this.c1, this.c2, 2.2); }
     const e = cam.projectionMatrix.elements; this.dk.set(cam.near, cam.far, 1 / e[0], 1 / e[5]); F.td.value = this.a.depthTexture || null; F.aoK.value = on ? 1 : 0; if (!this.hi) F.dof.value = 0;
     if (on) { this.aoM.uniforms.td.value = this.aoB.uniforms.td.value = this.a.depthTexture; this.pass(this.aoM, this.o1); this.aoB.uniforms.t.value = this.o1.texture; this.pass(this.aoB, this.o2); F.ao.value = this.o2.texture; }
     F.t.value = this.a.texture; F.b.value = this.b1.texture; F.b2.value = this.c1.texture; this.pass(this.fin, null);

@@ -26,8 +26,8 @@
   Sh.render = function (p) {
     CORPO.envia(); // manda os corpos do quadro antes de desenhar qualquer coisa
     if (!this.rt2) this.init(); if (this.lv !== leve()) { this.lv = leve(); const n = this.lv ? 1024 : 2048; for (const r of [this.rt, this.rt2]) { r.depthTexture.image.width = r.depthTexture.image.height = n; r.setSize(n, n); r.depthTexture.needsUpdate = true; } U.uShN.value.set(n, n); this.k = 0; }
-    const s = U.uSun.value, novo = this.sd.dot(s) < 0.99997, n = U.uShN.value.x, r = post.r, dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw), G = GR.n, kk = this.k++, far = G && (kk % (this.lv ? 8 : 2) === 0 || novo && !this.lv), perto = !this.lv || kk % 3 === 1 || kk < 2; if (novo && (far || !G)) this.sd.copy(s);
-    const sol = U.uSC.value.y > 0.004; U.uShO.value = 0; U.uSh.value = U.uS2.value = null; if (!sol) { U.uSh.value = this.rt.depthTexture; U.uS2.value = this.rt2.depthTexture; return; } scene.overrideMaterial = this.mat; const W = World.ents;
+    const s = U.uSun.value, novo = this.sd.dot(s) < 0.99997, n = U.uShN.value.x, r = post.r, dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw), G = GR.n > 0, kk = this.k++, far = G && (kk % (this.lv ? 8 : 2) === 0 || novo && !this.lv), perto = !this.lv || kk % 3 === 1 || kk < 2; if (novo && (far || !G)) this.sd.copy(s);
+    const sol = U.uSC.value.y > 0.004; U.uShO.value = 0; U.uSh.value = U.uS2.value = null; if (!sol || !GR.tem('som')) { U.uSh.value = this.rt.depthTexture; U.uS2.value = this.rt2.depthTexture; return; } scene.overrideMaterial = this.mat; const W = World.ents;
     if (far) { const R = 105, x = p.x + dx * 80, z = p.z + dz * 80; this.mira(x, Math.max(Terrain.h(-z, x), 0) + 2, z, R, n, U.uM2.value); r.setRenderTarget(this.rt2); r.clear(); r.render(scene, this.cam); }
     if (perto) { const R = this.lv ? 14 : 17; this.mira(p.x + dx * (R - 4), p.y + 1, p.z + dz * (R - 4), R, n, U.uShM.value); r.setRenderTarget(this.rt); r.clear(); r.render(scene, this.cam); }
     scene.overrideMaterial = null; U.uSh.value = this.rt.depthTexture; U.uS2.value = this.rt2.depthTexture; U.uShO.value = 1;
@@ -71,7 +71,7 @@
       const N = U.uNight.value; if (N > 0.3 && n < 4) { this.pst = this.pst || []; if ((this.psk = (this.psk || 0) - 1) < 0) { this.psk = 20; this.pst = World.ents.filter(e => e.t === 'lamp' && !e.gone && Math.hypot(e.x - p.x, -e.d - p.z) < 40).map(e => ({ x: e.x + Math.sin(e.r) * 1.5, z: -e.d + Math.cos(e.r) * 1.5, y: e.y + 5.6, d: Math.hypot(e.x - p.x, -e.d - p.z) })).sort((a, b) => a.d - b.d); } for (const e of this.pst) { if (n > 3) break; const g = G[n++], s = 8 * N * (1 - sstep(24, 40, e.d)); g.x = e.x * s; g.y = e.y * s; g.z = e.z * s; g.w = s + 1e-4; } }
       const f = 1 - Math.exp(-14 * dt); for (let j = 0; j < 4; j++) { const v = L[j], g = G[j]; if (j < n) { const w = Math.min(g.w, 8) * (g.w > 2 ? 1 : 0.92 + 0.08 * Math.sin(time * 31 + j)); v.x = g.x / g.w; v.y = g.y / g.w + 0.3; v.z = g.z / g.w; v.w = Math.max(w, v.w + (w - v.w) * f); } else v.w *= 1 - f; }
     },
-    xdraw(o, put, F) { xdraw.call(this, o, put, F); this.poeira.visible = true; const L = leve(); this.poeira.geometry.setDrawRange(0, L ? 260 : 900); M.po.uniforms.uFr.value = this.abr ? 0.6 : 1; U.uLeve.value = L ? 1 : 0; this.luzes(0.016); },
+    xdraw(o, put, F) { xdraw.call(this, o, put, F); const L = leve(); this.poeira.visible = GR.tem('par'); this.poeira.geometry.setDrawRange(0, L ? 260 : 900); M.po.uniforms.uFr.value = this.abr ? 0.6 : 1; U.uLeve.value = L ? 1 : 0; this.luzes(0.016); },
     draw(dt) { const f = post.fin.uniforms, p = this.p, z = this.G && (this.G.zoom || this.G.lens); f.dof.value = calm || leve() || this.demo || this.G.melee ? 0 : p.ads * p.ads * (z ? 0.35 : 1); draw.call(this, dt); },
   });
 }

@@ -241,7 +241,7 @@ const World = {
     const o = this.o, n = {}; for (const k in this.inst) n[k] = 0;
     const put = k => { const m = this.inst[k]; if (n[k] < m.max) { o.updateMatrix(); m.setMatrixAt(n[k]++, o.matrix); } };
     for (const e of this.ents) {
-      if (e.gone || !this.inst[e.t]) continue; o.position.set(e.x, e.y, -e.d); o.scale.setScalar(e.s);
+      if (e.gone || !this.inst[e.t] || GR.corta && Math.abs(e.x - cam.position.x) + Math.abs(e.d + cam.position.z) > GR.corta * 1.3) continue; o.position.set(e.x, e.y, -e.d); o.scale.setScalar(e.s);
       if (e.t === 'feather') { o.rotation.set(0.15, time * 2.6 + e.d * 0.12, 0.35); o.position.y += Math.sin(time * 3 + e.d) * 0.12; }
       else if (e.t === 'kite') { o.rotation.set(0.25, Math.sin(time + e.r) * 0.4, Math.sin(time * 1.7 + e.r) * 0.2); o.position.y += Math.sin(time * 1.3 + e.r) * 0.5; }
       else if (e.t === 'boat') { o.rotation.set(Math.sin(time * 1.1 + e.r) * 0.05, e.r, Math.sin(time * 1.4 + e.r) * 0.07); }

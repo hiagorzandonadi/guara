@@ -54,7 +54,7 @@ let tp = [], sp = [];
 const PN = 700, pg = new THREE.BufferGeometry(), pp = new Float32Array(PN * 3), pd = new Float32Array(PN * 4), pv = Array.from({ length: PN }, () => ({ l: 0 })); let pi = 0;
 pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('pd', new THREE.BufferAttribute(pd, 4));
 const pts = new THREE.Points(pg, M.puff); pts.frustumCulled = false; pts.renderOrder = 4; scene.add(pts);
-function puff(x, y, z, vx, vy, vz, size, life, kind = 0, grav = 14, al = 0.55) { const i = pi = (pi + 1) % PN; pp.set([x, y, z], i * 3); pv[i] = { l: life, L: life, vx, vy, vz, s: size, g: grav, a: al }; pd[i * 4 + 2] = kind; }
+function puff(x, y, z, vx, vy, vz, size, life, kind = 0, grav = 14, al = 0.55) { if (!GR.tem('par') && Math.random() < 0.6) return; const i = pi = (pi + 1) % PN; pp.set([x, y, z], i * 3); pv[i] = { l: life, L: life, vx, vy, vz, s: size, g: grav, a: al }; pd[i * 4 + 2] = kind; }
 const rnd = a => (Math.random() - 0.5) * a;
 function parts(dt) {
   for (let i = 0; i < PN; i++) { const p = pv[i]; if (p.l <= 0) { pd[i * 4 + 1] = 0; continue; } p.l -= dt; p.vy -= p.g * dt; pp[i * 3] += p.vx * dt; pp[i * 3 + 1] += p.vy * dt; pp[i * 3 + 2] += p.vz * dt; const t = Math.max(p.l / p.L, 0); pd[i * 4] = p.s * (1.7 - t); pd[i * 4 + 1] = t * p.a; }

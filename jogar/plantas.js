@@ -155,7 +155,7 @@ void surf(){
   };
   Flora.sync = () => { for (const [m, s] of Flora.sombra) { s.count = m.count; s.visible = m.visible && m.count > 0; } };
   World.draw = function (F, T) {
-    const X = cam.position.x, Y = cam.position.y, Zc = cam.position.z, z = Math.min(Math.tan(cam.fov * 0.00872665) / 0.674, 1.1), k = Z.touch || GR.n < 1 ? 0.35 : GR.n < 2 ? 0.6 : 1, a = D1 * k, b = D2 * k;
+    const X = cam.position.x, Y = cam.position.y, Zc = cam.position.z, z = Math.min(Math.tan(cam.fov * 0.00872665) / 0.674, 1.1), k = GR.n < 0 ? 0.2 : Z.touch || GR.n < 1 ? 0.35 : GR.n < 2 ? 0.6 : 1, a = D1 * k, b = D2 * k;
     for (const e of this.ents) { if (!WOODY[e.t]) continue; const l = Math.hypot(e.x - X, (e.y - Y) * 0.7, -e.d - Zc) * z / (e.s || 1), n = l < a ? '0' : l < b ? '1' : ''; let t = e.t; if (t === 'tree') { if (e.va === undefined) { const h = Math.abs(Math.sin(e.x * 12.9898 + e.d * 78.233) * 43758.5453) % 1; e.va = h < 0.52 ? '' : h < 0.92 ? '_alta' : '_ipe'; } t += e.va; } e.l = t + n; }
     draw.call(this, F, T); Flora.sync();
   };

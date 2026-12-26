@@ -16,7 +16,7 @@ window.CONEXAO = (() => {
   });
 
   const sala = async (nomeS, dono) => {
-    const eu = dono ? nomeS + '-d' : nomeS + '-' + sorte(8), tk = sorte(12), P = new Map(), C = new Map(), so = dono === 2; let meu = {}, seq = 1, vivo = true, fs = [], S = null, rel = 0;
+    const eu = dono ? nomeS + '-d' : nomeS + '-' + sorte(8), tk = sorte(12), P = new Map(), C = new Map(), so = dono === 2; let meu = {}, seq = 1, vivo = true, fs = [], ra = null, S = null, rel = 0;
     P.set(eu, { peer: eu, sameTab: true, kind: 'viewer', presence: meu });
     const avisa = () => { for (const f of fs) f({ peers: [...P.values()] }); };
     const envia = (c, s) => { if (c.dc && c.dc.readyState === 'open' && c.dc.bufferedAmount < 60000) try { c.dc.send(s); } catch (_) {} };
@@ -26,6 +26,7 @@ window.CONEXAO = (() => {
     const guarda = (p, d) => { const v = P.get(p); if (typeof d.s !== 'number' || !d.d || typeof d.d !== 'object' || Array.isArray(d.d) || v && d.s < v.s) return false; P.set(p, { peer: p, sameTab: false, kind: 'viewer', presence: d.d, s: d.s }); avisa(); return true; };
     const chega = (c, t) => {
       if (typeof t !== 'string' || t.length > MAXB) return; let d; try { d = JSON.parse(t); } catch (_) { return; } if (!d || typeof d !== 'object') return; c.t = performance.now();
+      if (Array.isArray(d.r)) { if (t.length > 500) return; const p = dono ? c.id : d.p; if (typeof p !== 'string' || p === eu || !P.has(p)) return; if (dono && !so) todos(JSON.stringify({ p, r: d.r }), c); if (ra) ra(p, d.r); return; } // só a posição: pequena e muitas vezes por segundo
       // para quem abriu, o nome do aparelho é sempre o da linha, nunca o que veio escrito
       if (dono) { if (d.tchau) return larga(c); if (guarda(c.id, d) && !so) todos(JSON.stringify({ p: c.id, s: d.s, d: d.d }), c); } else if (typeof d.p === 'string' && d.p !== eu) { if (d.tchau) { if (d.p === nomeS + '-d') larga(c); else tira(d.p); } else guarda(d.p, d); }
     };
@@ -55,7 +56,7 @@ window.CONEXAO = (() => {
     rel = setInterval(() => { const t = performance.now(); todos(eco()); if (dono && !so) for (const q of P.values()) if (q.peer !== eu) { const c = C.get(q.peer); todos(JSON.stringify({ p: q.peer, s: q.s, d: q.presence }), c); } for (const c of [...C.values()]) if (t - c.t > SUMIU) larga(c); }, 700);
     const tchau = () => { if (!vivo) return; vivo = false; clearInterval(rel); removeEventListener('pagehide', tchau); for (let i = 0; i < 3; i++) todos(JSON.stringify({ p: eu, tchau: 1 })); const s = S; S = null; setTimeout(() => { for (const c of C.values()) c.pc.close(); C.clear(); if (s) s.fecha(); }, 250); };
     addEventListener('pagehide', tchau);
-    return { connected: () => vivo, peers: () => [...P.values()], onPeers: f => { fs.push(f); return () => { fs = fs.filter(q => q !== f); }; }, onConnection: f => { setTimeout(() => f(true), 0); return () => {}; }, leave: async () => tchau(),
+    return { connected: () => vivo, peers: () => [...P.values()], onPeers: f => { fs.push(f); return () => { fs = fs.filter(q => q !== f); }; }, onConnection: f => { setTimeout(() => f(true), 0); return () => {}; }, leave: async () => tchau(), rapido: a => { if (vivo) todos(JSON.stringify({ p: eu, r: a })); }, onRapido: f => { ra = f; },
       presence: async p => { if (!vivo) throw Error('fechada'); const n = { ...meu, ...p }; for (const k in n) if (n[k] === null) delete n[k]; meu = n; seq++; P.set(eu, { ...P.get(eu), presence: meu }); todos(eco()); } };
   };
 

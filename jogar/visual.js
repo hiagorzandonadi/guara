@@ -54,6 +54,7 @@ const joinG = (...L) => {
 
     // ---------- capim: grade fixa no mundo, refeita quando você anda ----------
     grama() {
+      if (!GR.tem('mat')) { if (this.gk !== 'x') { this.gk = 'x'; for (const m of this.capim) m.visible = false; } return; }
       const p = this.p, ci = Math.round(p.x / SP), cj = Math.round(p.z / SP), key = (ci >> 1) + ',' + (cj >> 1); if (key === this.gk) return; this.gk = key; const n = [0, 0, 0, 0], N = Math.ceil(RG / SP), o = this.go || (this.go = new THREE.Object3D()), C = this.gc, lite = this.touch ? 0.62 : 1; if (C.size > 24000) C.clear();
       for (let j = -N; j <= N; j++) for (let i = -N; i <= N; i++) {
         if (i * i + j * j > N * N) continue; const a = ci + i, b = cj + j, id = a * 65536 + b; let e = C.get(id);
