@@ -61,7 +61,7 @@ GM.prancha = () => Models.board(myBoard()).clone().rotateZ(1.5708);
         if (end) { s.off = 0.5; if (r.ob && r.ob.e.t === 'barrel') this.pop(r.ob); else for (let i = 0; i < 12; i++) puff(s.x, s.y + 0.1, s.z, rnd(3), 2 + Math.random() * 6, rnd(3), 0.6, 0.8); } if (s.l <= 0) s.off = s.off || 0.01;
       } this.slugs = this.slugs.filter(s => s.off === undefined || s.off > 0);
     },
-    xinit(im) { xinit.call(this, im); this.misc.board = im(Models.board(myBoard()), 1); this.misc.slug = im(merge([glowPart(Box(0.05, 0.05, 1), GLOW(2.6, 0.55, 0.12))]), 180); },
+    xinit(im) { xinit.call(this, im); this.misc.board = im(Models.board(myBoard()), 5); this.misc.slug = im(merge([glowPart(Box(0.05, 0.05, 1), GLOW(2.6, 0.55, 0.12))]), 180); },
     xreset() { xreset.call(this); this.slugs = []; this.btilt = 0; if (!this.demo && !this.guns.some(q => q.g.board)) this.guns.push({ g: GUNS.find(g => g.board), a: 32 }); },
     // ---------- prédios: caixas retas ----------
     hwalls(q, r) {

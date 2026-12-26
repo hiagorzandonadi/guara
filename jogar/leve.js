@@ -10,7 +10,8 @@ const GR = {
   alvo() { const g = save.graf; return g === 'alto' ? 2 : g === 'leve' ? 1 : g === 'min' ? 0 : g === 'super' ? -1 : Math.min(this.ini, save.nivel === undefined || this.forte ? 2 : save.nivel); },
   // o que a pessoa ligou ou desligou nas opções; sem escolha, o super leve desliga tudo
   tem(k) { const g = save.gx; return g && g[k] !== undefined ? !!g[k] : this.n >= 0; },
-  luz() { return (save.brilho || (this.n < 0 ? 135 : 100)) / 100; },
+  luz() { return (save.brilho || (this.n < 0 ? 140 : 112)) / 100; },
+  div() { return save.fps || (this.meio ? 2 : 1); }, // 1 = todos os quadros do monitor, 2 = metade, 3 = um terço,
   aplica() { const l = this.tem('lon'); this.corta = l ? 0 : 150; U.uLon.value = l ? 1 : 2.6; post.fin.uniforms.bri.value = this.luz(); if (Z.gk !== undefined) Z.gk = ''; if (typeof Miudo !== 'undefined') Miudo.k = ''; },
   mat(m) { if (!m || !m.isShaderMaterial) return; const d = m.defines || (m.defines = {}), a = this.n < 2, b = this.n < 1, c = this.n < 0; if (!!d.LEVE === a && !!d.MINI === b && !!d.POBRE === c) return; if (c) d.POBRE = 1; else delete d.POBRE; if (a) d.LEVE = 1; else delete d.LEVE; if (b) d.MINI = 1; else delete d.MINI; m.needsUpdate = true; },
   // troca de nível: os materiais são refeitos na versão certa
@@ -30,13 +31,14 @@ const GR = {
   T: 0, meio: 0, W: [], rl: 0, ld: 0, perde: 0, pc: 0, r1: 0,
   pula(now) {
     const d = now - this.rl; this.rl = now; if (d > 2 && d < 60) { const W = this.W; W.push(d); if (W.length > 150) { W.sort((a, b) => a - b); const t = W[40]; if (!this.T || t < this.T * 1.15) this.T = t; else if (++this.pc > 3) { this.T = t; this.pc = 0; } W.length = 0; } }
-    if (this.meio && now - this.ld < this.T * 1.6) return true; this.ld = now; return false;
+    const v = this.div(); if (v > 1 && this.T && now - this.ld < this.T * (v - 0.4)) return true; this.ld = now; return false;
   },
-  escala(w, h) { const d = Math.min(devicePixelRatio || 1, 2); return d * Math.min(1, Math.sqrt(this.CAP[this.n + 1] / Math.max(w * h * d * d, 1))) * q; },
+  escala(w, h) { const d = Math.min(devicePixelRatio || 1, 2); return d * Math.min(1, Math.sqrt(this.CAP[this.n + 1] / Math.max(w * h * d * d, 1))) * q * (save.res || 100) / 100; },
   mede(g) { // g = tempo real entre dois quadros
     if (document.hidden) return; this.pronto = 1; if (this.muda > 0) { this.muda--; this.S[0] = this.S[1] = this.S[3] = 0; return; } const al = this.alvo(); if (save.graf && save.graf !== 'auto' && al !== this.n) { if (!this.indo) this.vai(al); return; }
-    if (g > 260 && ++this.S[2] < 4) return; if (g <= 260) this.S[2] = 0; const S = this.S; if (this.T && g > this.T * (this.meio ? 2 : 1) * 1.4) S[3]++; S[0]++; S[1] += Math.min(g, 1000); if (S[1] < 1300) return; const m = S[1] / S[0], P = this.perde = S[3] / S[0]; S[0] = S[1] = S[3] = 0; this.fps = Math.round(1000 / m);
-    if (this.T && this.T < 9.5 && !this.meio) { if (P > 0.06) { if (++this.r1 > 1) { this.meio = 1; this.muda = 20; } } else this.r1 = 0; if (m < 21) return; }
+    if (g > 260 && ++this.S[2] < 4) return; if (g <= 260) this.S[2] = 0; const S = this.S; if (this.T && g > this.T * this.div() * 1.4) S[3]++; S[0]++; S[1] += Math.min(g, 1000); if (S[1] < 1300) return; const m0 = S[1] / S[0], P = this.perde = S[3] / S[0], m = m0 / Math.max(1, this.T * this.div() / 16.7); S[0] = S[1] = S[3] = 0; this.fps = Math.round(1000 / m0);
+    if (this.T && this.T < 9.5 && !this.meio && !save.fps) { if (P > 0.06) { if (++this.r1 > 1) { this.r1 = 0; if (q > 0.8 && (!save.graf || save.graf === 'auto') && m0 < this.T * 1.75) { q = Math.max(q * 0.9, 0.78); size(); } else { this.meio = 1; if (q < 1) { q = 1; size(); } } this.muda = 20; } } else this.r1 = 0; if (m < 21) return; }
+    if (this.meio && this.T < 9.5 && !save.fps && (!save.graf || save.graf === 'auto') && (this.volta || 0) < 2) { this.calmo = P < 0.02 && m < 17.6 ? (this.calmo || 0) + 1 : 0; if (this.calmo > 45) { this.calmo = 0; this.volta = (this.volta || 0) + 1; this.meio = 0; q = 0.85; this.muda = 20; size(); return; } } // um minuto folgado: tenta de novo todos os quadros
     const alto = save.graf === 'alto';
     const au = !save.graf || save.graf === 'auto', desce = () => { if (this.indo) return; const n = this.n - 1; save.nivel = n; store(); this.vai(n); };
     if (m > 21 || P > 0.12 && this.T) {

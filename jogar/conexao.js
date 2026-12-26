@@ -11,12 +11,12 @@ window.CONEXAO = (() => {
   const linha = (id, tk, recebe, caiu) => new Promise((ok, no) => {
     const w = new WebSocket('wss://0.peerjs.com/peerjs?key=peerjs&id=' + id + '&token=' + tk + '&version=1.5.4'); let aberta = false, bate = 0;
     const T = setTimeout(() => { w.close(); no(falha('O servidor de salas não respondeu. Tente de novo.')); }, 9000);
-    w.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (_) { return; } if (d.type === 'OPEN') { aberta = true; clearTimeout(T); bate = setInterval(() => { if (w.readyState === 1) w.send('{"type":"HEARTBEAT"}'); }, 5000); ok({ manda: (type, dst, payload) => { if (w.readyState === 1) w.send(JSON.stringify({ type, dst, payload })); }, fecha: () => { caiu = null; w.close(); } }); } else if (aberta) recebe(d); else if (d.type === 'ID-TAKEN' || d.type === 'ERROR') { clearTimeout(T); w.close(); no(falha('O servidor de salas recusou. Tente de novo.')); } };
+    w.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (_) { return; } if (d.type === 'OPEN') { aberta = true; clearTimeout(T); bate = setInterval(() => { if (w.readyState === 1) w.send('{"type":"HEARTBEAT"}'); }, 5000); ok({ manda: (type, dst, payload) => { if (w.readyState === 1) w.send(JSON.stringify({ type, dst, payload })); }, fecha: () => { caiu = null; w.close(); } }); } else if (aberta) recebe(d); else if (d.type === 'ID-TAKEN' || d.type === 'ERROR') { clearTimeout(T); w.close(); no(Object.assign(falha('O servidor de salas recusou. Tente de novo.'), { tomado: d.type === 'ID-TAKEN' })); } };
     w.onclose = () => { clearInterval(bate); clearTimeout(T); if (!aberta) no(falha('Sem conexão com o servidor de salas.')); else if (caiu) caiu(); };
   });
 
   const sala = async (nomeS, dono) => {
-    const eu = dono ? nomeS + '-d' : nomeS + '-' + sorte(8), tk = sorte(12), P = new Map(), C = new Map(), so = dono === 2; let meu = {}, seq = 1, vivo = true, fs = [], ra = null, S = null, rel = 0;
+    const eu = dono ? nomeS + '-d' : nomeS + '-' + sorte(8), tk = sorte(12), P = new Map(), C = new Map(), so = dono === 2; let meu = {}, seq = 1, vivo = true, som = !/^guarag-(am|nm)-/.test(nomeS), fs = [], ra = null, S = null, rel = 0;
     P.set(eu, { peer: eu, sameTab: true, kind: 'viewer', presence: meu });
     const avisa = () => { for (const f of fs) f({ peers: [...P.values()] }); };
     const envia = (c, s) => { if (c.dc && c.dc.readyState === 'open' && c.dc.bufferedAmount < 60000) try { c.dc.send(s); } catch (_) {} };
@@ -40,7 +40,8 @@ window.CONEXAO = (() => {
     const recebe = async d => {
       const o = d.payload || {}, c = C.get(d.src);
       try {
-        if (d.type === 'OFFER' && dono && !c && o.sdp && C.size < LOTA && String(d.src).startsWith(nomeS + '-')) { const n = nova(d.src); if (/^dc_\w{4,40}$/.test(o.connectionId)) n.n = o.connectionId; n.pc.ondatachannel = e => n.liga(e.channel); await n.pc.setRemoteDescription(o.sdp); solta(n); await n.pc.setLocalDescription(await n.pc.createAnswer()); S.manda('ANSWER', d.src, { sdp: n.pc.localDescription.toJSON(), type: 'data', connectionId: n.n }); }
+        if (d.type === 'OFFER' && c && dono && c.n === o.connectionId && c.pc.localDescription) S.manda('ANSWER', d.src, { sdp: c.pc.localDescription.toJSON(), type: 'data', connectionId: c.n }); // a resposta se perdeu no caminho: manda de novo
+        else if (d.type === 'OFFER' && dono && !c && o.sdp && C.size < LOTA && String(d.src).startsWith(nomeS + '-')) { const n = nova(d.src); if (/^dc_\w{4,40}$/.test(o.connectionId)) n.n = o.connectionId; n.pc.ondatachannel = e => n.liga(e.channel); await n.pc.setRemoteDescription(o.sdp); if (som) for (const t of n.pc.getTransceivers().slice(0, 3)) t.direction = 'sendrecv'; solta(n); await n.pc.setLocalDescription(await n.pc.createAnswer()); S.manda('ANSWER', d.src, { sdp: n.pc.localDescription.toJSON(), type: 'data', connectionId: n.n }); }
         else if (d.type === 'ANSWER' && c && !dono && o.sdp) { await c.pc.setRemoteDescription(o.sdp); solta(c); } else if (d.type === 'CANDIDATE' && c && o.candidate) gelo(c, o.candidate); else if (d.type === 'EXPIRE' && naoAchei) naoAchei();
       } catch (_) { if (c) larga(c); }
     };
@@ -48,15 +49,15 @@ window.CONEXAO = (() => {
     const volta = async () => { S = null; while (vivo && dono && !S) { await new Promise(r => setTimeout(r, 3000)); if (!vivo) return; try { const n = await linha(eu, tk, recebe, volta); if (!vivo) return n.fecha(); S = n; } catch (_) {} } };
     S = await linha(eu, tk, recebe, dono ? volta : null);
     if (!dono) {
-      const c = nova(nomeS + '-d'); c.liga(c.pc.createDataChannel('g', { ordered: false, maxRetransmits: 0 }));
-      try { await new Promise(async (ok, no) => { c.pronto = ok; naoAchei = () => no(falha('Não achei essa sala. Confira o código e a senha, e se a pessoa está com a sala aberta.')); setTimeout(() => { if (!c.pc.remoteDescription) naoAchei && naoAchei(); }, 7000); setTimeout(() => no(falha('Achei o servidor, mas os dois aparelhos não conseguiram se ligar. Tente os dois no Wi-Fi.')), 16000); try { await c.pc.setLocalDescription(await c.pc.createOffer()); S.manda('OFFER', c.id, { sdp: c.pc.localDescription.toJSON(), type: 'data', connectionId: c.n, label: c.n, reliable: false, serialization: 'binary' }); } catch (e) { no(e); } }); } catch (e) { vivo = false; S.fecha(); c.pc.close(); throw e; }
+      const c = nova(nomeS + '-d'); if (som) try { for (let i = 0; i < 3; i++) c.pc.addTransceiver('audio', { direction: 'sendrecv' }); } catch (_) {} c.liga(c.pc.createDataChannel('g', { ordered: false, maxRetransmits: 0 }));
+      try { await new Promise(async (ok, no) => { c.pronto = ok; naoAchei = () => no(falha('Não achei essa sala. Confira o código e a senha, e se a pessoa está com a sala aberta.')); setTimeout(() => { if (!c.pc.remoteDescription) naoAchei && naoAchei(); }, 9500); setTimeout(() => no(falha('Achei o servidor, mas os dois aparelhos não conseguiram se ligar. Tente os dois no Wi-Fi.')), 16000); try { await c.pc.setLocalDescription(await c.pc.createOffer()); const chama = () => { if (S && !c.pc.remoteDescription) S.manda('OFFER', c.id, { sdp: c.pc.localDescription.toJSON(), type: 'data', connectionId: c.n, label: c.n, reliable: false, serialization: 'binary' }); }; chama(); for (const t of [1800, 4200, 7000]) setTimeout(chama, t); } catch (e) { no(e); } }); } catch (e) { vivo = false; S.fecha(); c.pc.close(); throw e; }
       naoAchei = null; const v = S; setTimeout(() => { v.fecha(); if (S === v) S = null; }, 4000);
     }
     // mensagem perdida não é repetida pela rede: o estado inteiro vai de novo de tempo em tempo
     rel = setInterval(() => { const t = performance.now(); todos(eco()); if (dono && !so) for (const q of P.values()) if (q.peer !== eu) { const c = C.get(q.peer); todos(JSON.stringify({ p: q.peer, s: q.s, d: q.presence }), c); } for (const c of [...C.values()]) if (t - c.t > SUMIU) larga(c); }, 700);
     const tchau = () => { if (!vivo) return; vivo = false; clearInterval(rel); removeEventListener('pagehide', tchau); for (let i = 0; i < 3; i++) todos(JSON.stringify({ p: eu, tchau: 1 })); const s = S; S = null; setTimeout(() => { for (const c of C.values()) c.pc.close(); C.clear(); if (s) s.fecha(); }, 250); };
     addEventListener('pagehide', tchau);
-    return { connected: () => vivo, peers: () => [...P.values()], onPeers: f => { fs.push(f); return () => { fs = fs.filter(q => q !== f); }; }, onConnection: f => { setTimeout(() => f(true), 0); return () => {}; }, leave: async () => tchau(), rapido: a => { if (vivo) todos(JSON.stringify({ p: eu, r: a })); }, onRapido: f => { ra = f; },
+    return { connected: () => vivo, peers: () => [...P.values()], onPeers: f => { fs.push(f); return () => { fs = fs.filter(q => q !== f); }; }, onConnection: f => { setTimeout(() => f(true), 0); return () => {}; }, leave: async () => tchau(), voz: () => [...C.values()].filter(c => c.pc.connectionState === 'connected').map(c => ({ id: c.id, t: c.pc.getTransceivers() })), rapido: a => { if (vivo) todos(JSON.stringify({ p: eu, r: a })); }, onRapido: f => { ra = f; },
       presence: async p => { if (!vivo) throw Error('fechada'); const n = { ...meu, ...p }; for (const k in n) if (n[k] === null) delete n[k]; meu = n; seq++; P.set(eu, { ...P.get(eu), presence: meu }); todos(eco()); } };
   };
 

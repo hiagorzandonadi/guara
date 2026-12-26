@@ -1,0 +1,25 @@
+// Tutorial de voz: na primeira vez que alguém entra com você, a Bia explica como falar perto e no rádio, e o cartão na tela marca o que você já testou.
+{
+  const L = {
+    a: 'Câmbio! Aqui é a Bia. Agora que vocês estão juntos, eu vou ensinar a usar a voz.', perto: 'Para falar com quem está perto, segure o Caps Lock. Quanto mais longe a pessoa estiver, mais baixo ela te ouve.',
+    radio: 'O amigo está longe? Segure a tecla do lado do número um. Aí é rádio, e o grupo inteiro escuta.', toque: 'Na tela tem dois botões. Segure Falar para quem está perto, e Rádio para o grupo inteiro ouvir.',
+    vida: 'Embaixo do mapa aparece a vida de todo mundo. Se alguém cair, corra até lá e levante.', fim: 'E usa fone, tá? Senão todo mundo escuta o próprio eco. Câmbio, desligo!',
+  };
+  let cx = null, vez = 0, t0 = 0, ok = {}, dur = 0, foi = 0; const F = '"Barlow Semi Condensed",Figtree,sans-serif';
+  const monta = () => {
+    const s = document.createElement('style'); s.textContent = `#ztuv{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(150px,26vh);z-index:4;width:min(330px,42vw);box-sizing:border-box;padding:14px 16px;border-radius:14px;background:rgba(12,15,18,.84);color:#fff;font:600 17px/1.25 ${F}}#ztuv[hidden]{display:none}#ztuv h3{margin:0 0 10px;font:800 21px/1.1 ${F};color:#fff6e4}#ztuv ol{list-style:none;margin:0;padding:0;display:grid;gap:9px}#ztuv li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}#ztuv kbd{font:800 16px/1 ${F};background:#fff6e4;color:#1d1b17;border-radius:7px;padding:8px 9px;min-width:46px;text-align:center;box-sizing:border-box;box-shadow:0 3px 0 #b9ab8d}#ztuv li b{display:block;color:#fff6e4;font-weight:800;font-size:18px}#ztuv li em{font:800 16px ${F};color:#8fe08a;visibility:hidden}#ztuv li.tvok em{visibility:visible}#ztuv li.tvok kbd{background:#8fe08a}#ztuv button{all:unset;cursor:pointer;margin-top:12px;padding:8px 14px;border-radius:9px;background:rgba(255,255,255,.18);font:700 17px ${F}}#ztuv button:focus-visible{outline:2px solid #ffb03a}@media(max-height:560px){#ztuv{top:64px;padding:9px 12px;font-size:14px}#ztuv h3{font-size:17px;margin-bottom:6px}#ztuv li b{font-size:15px}#ztuv kbd{font-size:13px;padding:6px}#ztuv ol{gap:5px}#ztuv button{margin-top:6px;font-size:14px}}`; document.head.append(s);
+    cx = document.createElement('div'); cx.id = 'ztuv'; cx.hidden = true; cx.setAttribute('role', 'status'); cx.innerHTML = '<h3></h3><ol><li><kbd></kbd><span><b>Falar perto</b><i></i></span><em>Feito</em></li><li><kbd></kbd><span><b>Rádio</b><i></i></span><em>Feito</em></li></ol><button type="button"></button>'; for (const i of cx.querySelectorAll('i')) i.style.fontStyle = 'normal'; document.body.append(cx); cx.querySelector('button').onclick = () => fecha();
+    addEventListener('keydown', e => { if (cx && !cx.hidden && e.code === 'F3') { e.preventDefault(); fecha(); } });
+  };
+  const fecha = () => { cx.hidden = true; save.tutvoz = 1; store(); const T = new Set(Object.values(L)); Z.fala = Z.fala.filter(f => !T.has(f.t)); if (Z.fal && T.has(Z.fal.t)) Z.pulaFala(); };
+  Z.tutVoz = function () {
+    if (!cx) monta(); const tq = this.touch, a = kn('CapsLock'), b = kn('Backquote'), K = cx.querySelectorAll('kbd'), I = cx.querySelectorAll('i'), aberta = VOZ.modo() === 'aberta'; ok = {}; foi = 0; for (const l of cx.querySelectorAll('li')) l.className = '';
+    cx.querySelector('h3').textContent = tq ? 'Fale com o grupo' : aberta ? 'Microfone aberto' : 'Segure a tecla e fale'; K[0].textContent = tq ? 'Falar' : aberta ? 'Sempre' : a; K[1].textContent = tq ? 'Rádio' : b === KNAME.Backquote ? 'Ao lado do 1' : b; I[0].textContent = 'Só quem está perto ouve'; I[1].textContent = 'O grupo inteiro ouve, de qualquer lugar'; cx.querySelector('button').textContent = tq ? 'Entendi' : 'Entendi (F3)'; cx.hidden = false; t0 = performance.now();
+    const S = [L.a, ...(tq ? [L.toque] : [aberta ? 'Seu microfone está aberto: quem estiver perto te ouve sem apertar nada.' : /caps/i.test(a) ? L.perto : `Para falar com quem está perto, segure ${a}. Quanto mais longe a pessoa estiver, mais baixo ela te ouve.`, b === KNAME.Backquote ? L.radio : `O amigo está longe? Segure ${b}. Aí é rádio, e o grupo inteiro escuta.`]), L.vida, L.fim]; this.fala.unshift(...S.map(t => ({ q: 'bia', t }))); dur = 42000;
+  };
+  setInterval(() => {
+    const r = Z.rd; if (!r || !Z.net || Z.x1 || !Z.p) { vez = 0; if (cx && !cx.hidden) cx.hidden = true; return; } const t = performance.now();
+    if (cx && !cx.hidden) { if (VOZ.env === 1) ok.a = 1; if (VOZ.env === 2) ok.b = 1; const l = cx.querySelectorAll('li'); if (ok.a) l[0].className = 'tvok'; if (ok.b) l[1].className = 'tvok'; if (ok.a && ok.b && !foi) foi = t; if (foi && t - foi > 4000 && t - t0 > 26000 || t - t0 > dur) fecha(); return; }
+    if (save.tutvoz || VOZ.modo() === 'nao' || !r.R.voz || !r.pl.size || mode !== 'zplay' || Z.fal || ![...r.pl.values()].some(P => P.on)) { return; } if (++vez > 25) Z.tutVoz();
+  }, 200);
+}

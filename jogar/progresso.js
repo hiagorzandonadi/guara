@@ -3,7 +3,7 @@
 // save.world.pg = { v: { idDoCarro: [peças que faltam] ou 1 se virou seu }, p: { peça: quantas }, k: { peças já pegas }, o: de onde veio seu carro, fx: veículos da história, ant: mundo antigo }
 {
   const { xreset, xstep, xdraw, xbind, near, use, keep, region, start, over, resume, nextWave, waves, spill, nivel, premio, montaCarro, ride, bite, sabre, puxa, hunica, pista } = Z, { D2, dist, texto } = Z.H;
-  const TIER = { mini: 2, dupla: 2, pistolao: 3, ak: 4, fal: 5, pistola: 1, besta: 1, revolver: 2, escopeta: 2, metranca: 3, thompson: 3, carabina: 3, fuzil: 4, chamas: 5, sniper: 5, giratoria: 6, bazuca: 7 }, RMAX = [0, 0, 1, 1, 2, 2, 3, 3], BMAX = [0, 1, 2, 2, 3, 4, 4, 5];
+  const TIER = { rajada: 2, bull: 4, tatico: 5, autoesc: 5, pesada: 6, mini: 2, dupla: 2, pistolao: 3, ak: 4, fal: 5, pistola: 1, besta: 1, revolver: 2, escopeta: 2, metranca: 3, thompson: 3, carabina: 3, fuzil: 4, chamas: 5, sniper: 5, giratoria: 6, bazuca: 7 }, RMAX = [0, 0, 1, 1, 2, 2, 3, 3], BMAX = [0, 1, 2, 2, 3, 4, 4, 5];
   const PC = { bat: 'bateria', pneu: 'pneu', motor: 'motor', comb: 'gasolina', hel: 'hélice' }, ART = { bat: 'a bateria', pneu: 'o pneu', motor: 'o motor', comb: 'a gasolina', hel: 'a hélice' }, LISTA = q => q.map(k => PC[k]).join(', ');
   const FIXO = { tiao: { m: 0, p: 4, at: [ACP[0] + 15, ACP[1] + 10], q: ['bat', 'pneu', 'comb'] }, heli0: { m: 8, p: 3, at: [250, 262], q: ['hel', 'motor', 'comb'] } };
   const sorte = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; };

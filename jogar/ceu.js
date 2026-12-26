@@ -23,13 +23,19 @@
     const c = this.cam, s = this.sd; A.crossVectors(Y, s).normalize(); B.crossVectors(s, A); C.set(x, y, z); const px = 2 * r / n, a = C.dot(A), b = C.dot(B); C.addScaledVector(A, Math.round(a / px) * px - a).addScaledVector(B, Math.round(b / px) * px - b);
     c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); c.position.copy(C).addScaledVector(s, 200); c.up.copy(Y); c.lookAt(C); c.updateMatrixWorld(); M4.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
   };
+  // cada mapa de sombra só recebe o que consegue fazer sombra dentro dele: tira da conta o que está longe
+  const fora = [], tira = (x, z, R) => {
+    const s = U.uSun.value, sy = Math.max(s.y, 0.12), k = Math.min(Math.hypot(s.x, s.z) / sy, 5), V = m => { m.visible = false; fora.push(m); };
+    for (const c of World.chunks) if (c.s.visible && c.i !== null) { const a = c.i * CL, d = -z; if (d < a - R - 25 * k || d > a + CL + R + 25 * k) V(c.s); }
+    for (const n in World.inst) { const m = World.inst[n]; if (!m.visible || !m.count || !m.isInstancedMesh) continue; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const b = g.boundingSphere, e = b.radius + b.center.length(), A = m.instanceMatrix.array; if (!(e < 200)) continue; let ok = false; for (let i = 0, o = 0; i < m.count; i++, o += 16) { const q = Math.max(Math.hypot(A[o], A[o + 1], A[o + 2]), Math.hypot(A[o + 4], A[o + 5], A[o + 6])) * e, l = R + q * (1 + k), u = A[o + 12] - x, w = A[o + 14] - z; if (u * u + w * w < l * l) { ok = true; break; } } if (!ok) V(m); }
+  }, volta = () => { for (const m of fora) m.visible = true; fora.length = 0; };
   Sh.render = function (p) {
     CORPO.envia(); // manda os corpos do quadro antes de desenhar qualquer coisa
     if (!this.rt2) this.init(); if (this.lv !== leve()) { this.lv = leve(); const n = this.lv ? 1024 : 2048; for (const r of [this.rt, this.rt2]) { r.depthTexture.image.width = r.depthTexture.image.height = n; r.setSize(n, n); r.depthTexture.needsUpdate = true; } U.uShN.value.set(n, n); this.k = 0; }
-    const s = U.uSun.value, novo = this.sd.dot(s) < 0.99997, n = U.uShN.value.x, r = post.r, dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw), G = GR.n > 0, kk = this.k++, far = G && (kk % (this.lv ? 8 : 2) === 0 || novo && !this.lv), perto = !this.lv || kk % 3 === 1 || kk < 2; if (novo && (far || !G)) this.sd.copy(s);
+    const s = U.uSun.value, novo = this.sd.dot(s) < 0.99997, n = U.uShN.value.x, r = post.r, dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw), G = GR.n > 0, kk = this.k++, far = G && (kk % (this.lv ? 8 : 2) === 0 || novo && !this.lv), rapido = GR.T && GR.T * GR.div() < 9.5, perto = !this.lv ? !rapido || !far || kk < 2 : kk % 3 === 1 || kk < 2; if (novo && (far || !G)) this.sd.copy(s);
     const sol = U.uSC.value.y > 0.004; U.uShO.value = 0; U.uSh.value = U.uS2.value = null; if (!sol || !GR.tem('som')) { U.uSh.value = this.rt.depthTexture; U.uS2.value = this.rt2.depthTexture; return; } scene.overrideMaterial = this.mat; const W = World.ents;
-    if (far) { const R = 105, x = p.x + dx * 80, z = p.z + dz * 80; this.mira(x, Math.max(Terrain.h(-z, x), 0) + 2, z, R, n, U.uM2.value); r.setRenderTarget(this.rt2); r.clear(); r.render(scene, this.cam); }
-    if (perto) { const R = this.lv ? 14 : 17; this.mira(p.x + dx * (R - 4), p.y + 1, p.z + dz * (R - 4), R, n, U.uShM.value); r.setRenderTarget(this.rt); r.clear(); r.render(scene, this.cam); }
+    if (far) { const R = 105, x = p.x + dx * 80, z = p.z + dz * 80; this.mira(x, Math.max(Terrain.h(-z, x), 0) + 2, z, R, n, U.uM2.value); tira(x, z, R * 1.45); r.setRenderTarget(this.rt2); r.clear(); r.render(scene, this.cam); volta(); }
+    if (perto) { const R = this.lv ? 14 : 17; this.mira(p.x + dx * (R - 4), p.y + 1, p.z + dz * (R - 4), R, n, U.uShM.value); tira(p.x + dx * (R - 4), p.z + dz * (R - 4), R * 1.45); r.setRenderTarget(this.rt); r.clear(); r.render(scene, this.cam); volta(); }
     scene.overrideMaterial = null; U.uSh.value = this.rt.depthTexture; U.uS2.value = this.rt2.depthTexture; U.uShO.value = 1;
   };
 
@@ -67,7 +73,7 @@
       // cor por lugar: deserto quente, mata verde e funda, cidade fria e apagada, neve azulada
       const T = [[0.97, 1.03, 0.95, 1.06], [0.99, 1, 1.02, 0.9], [0.97, 1, 1.06, 0.95]], v = [1.03, 1, 0.96, 1.05]; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) v[i] += (T[j][i] - v[i]) * w[j]; LUZ.tint.x += (v[0] - LUZ.tint.x) * f; LUZ.tint.y += (v[1] - LUZ.tint.y) * f; LUZ.tint.z += (v[2] - LUZ.tint.z) * f; LUZ.sat += (v[3] * (1 - this.wet * 0.12) - LUZ.sat) * f;
       // o olho se acostuma: dentro de casa e à noite a imagem clareia devagar
-      const n = U.uNight.value, o = this.hs.length && this.hin(p.x, p.z), alvo = 0.62 * (1 + 1.15 * n) * (o && p.y < o.y + 2.7 ? 1.85 - 0.95 * n : this.abr ? 1.25 : 1) * (1 - (0.27 * w[2] + 0.05 * w[0]) * (1 - n)) * (1 + this.wet * 0.35 * (1 - n)); LUZ.exA = LUZ.exA ? LUZ.exA + (alvo - LUZ.exA) * k(2.2) : alvo; LUZ.ex = LUZ.exA; const cs = U.uCasa.value; if (o) { cs.set(o.x, o.y, o.z, 1); U.uCasB.value.set(Math.cos(o.e.r), Math.sin(o.e.r)); } else { let h = null, m = 12; for (const e of this.hs) { const l = Math.hypot(e.x - p.x, e.z - p.z); if (l < m && e.y !== undefined) { m = l; h = e; } } if (h) { cs.set(h.x, h.y, h.z, 1); U.uCasB.value.set(Math.cos(h.e.r), Math.sin(h.e.r)); } else cs.w = 0; }
+      const n = U.uNight.value, o = this.hs.length && this.hin(p.x, p.z), alvo = 0.62 * (1 + 2 * n) * (o && p.y < o.y + 2.7 ? 1.85 - 0.95 * n : this.abr ? 1.25 : 1) * (1 - (0.27 * w[2] + 0.05 * w[0]) * (1 - n)) * (1 + this.wet * 0.35); LUZ.exA = LUZ.exA ? LUZ.exA + (alvo - LUZ.exA) * k(2.2) : alvo; LUZ.ex = LUZ.exA; const cs = U.uCasa.value; if (o) { cs.set(o.x, o.y, o.z, 1); U.uCasB.value.set(Math.cos(o.e.r), Math.sin(o.e.r)); } else { let h = null, m = 12; for (const e of this.hs) { const l = Math.hypot(e.x - p.x, e.z - p.z); if (l < m && e.y !== undefined) { m = l; h = e; } } if (h) { cs.set(h.x, h.y, h.z, 1); U.uCasB.value.set(Math.cos(h.e.r), Math.sin(h.e.r)); } else cs.w = 0; }
     },
     // fogo, explosão e poste viram luz: junta as chamas em até 4 pontos
     luzes(dt) {

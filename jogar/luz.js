@@ -33,8 +33,8 @@ const LUZ = {
   fecha() {
     const k = this.k, u = this.u, on = Z.on, s = U.uSun.value, w = U.uWet.value, c = u.uCob.value, po = u.uPo.value, E = this.esc, t = this.t || 0, n = U.uNight.value, l = Z.lua || 0;
     if (on) { const e = Math.max(k[1], this.lua ? 30 : 1.2) * 0.01745, A = this.lua ? 0.9 + (t - 3) * 0.5 : (t > 4 ? t - 5 : t) * 1.21 + 0.36; s.set(Math.cos(A) * Math.cos(e), Math.sin(e), -Math.sin(A) * Math.cos(e)); } else s.set(0.2923, 0.2466, -0.9135).normalize();
-    const nub = (1 - 0.82 * Math.max(w, Z.snw || 0) * 1) * (1 - 0.6 * po), S = u.uSC.value.set(k[12], k[13], k[14]).multiplyScalar(nub * E); if (l > 0) { S.x *= 1 + l * 0.8; S.y *= 1 - l * 0.4; S.z *= 1 - l * 0.55; }
-    const T = U.cTop.value, H = U.cHor.value, q = (a, b) => a * a * 0.42 + b * b * 0.5, dia = 1 - n; u.uAC.value.set(q(T.x, H.x), q(T.y, H.y), q(T.z, H.z)).multiplyScalar((1.18 + w * 0.25 + n * 1.1) * E); u.uAC.value.x += 0.012 * n; u.uAC.value.y += 0.017 * n; u.uAC.value.z += 0.03 * n;
+    const nub = (1 - (0.82 - 0.35 * n) * Math.max(w, Z.snw || 0)) * (1 - 0.6 * po), S = u.uSC.value.set(k[12], k[13], k[14]).multiplyScalar(nub * E); if (l > 0) { S.x *= 1 + l * 0.8; S.y *= 1 - l * 0.4; S.z *= 1 - l * 0.55; }
+    const T = U.cTop.value, H = U.cHor.value, q = (a, b) => a * a * 0.42 + b * b * 0.5, dia = 1 - n; u.uAC.value.set(q(T.x, H.x), q(T.y, H.y), q(T.z, H.z)).multiplyScalar((1.22 + w * 0.3 + n * 1.9) * E); u.uAC.value.x += 0.012 * n; u.uAC.value.y += 0.017 * n; u.uAC.value.z += 0.03 * n;
     if (w > 0.01) for (const v of [u.uAC.value, T, H]) { const g = v.x * 0.3 + v.y * 0.55 + v.z * 0.15; v.lerp(V3(g * 0.97, g, g * 1.07), w * 0.72); }
     if (l > 0) u.uAC.value.lerp(V3(0.085, 0.045, 0.062), l * 0.8);
     const A = u.uAC.value, G = this.solo, sy = Math.max(s.y, 0); u.uGC.value.set((S.x * sy * 0.42 + A.x * 0.62) * G[0], (S.y * sy * 0.42 + A.y * 0.62) * G[1], (S.z * sy * 0.42 + A.z * 0.62) * G[2]).addScaledVector(A, 0.24);

@@ -55,7 +55,7 @@ const VAZIA = () => ({ kill: 0, head: 0, night: 0, chest: 0, boss: 0, tree: 0, b
       if (n === 0) { am(0, 1.2); if (sorte(0.4)) kit(1); if (sorte(0.3)) nade(2); if (sorte(0.22)) gun(this.rgun('casa'), 0, 0); else if (sorte(0.35)) mod(); }
       if (n === 1) { am(0, 1.3); am(0, 1); if (sorte(0.5)) gun(this.rgun('casa'), sorte(0.4) ? 1 : 0, 0); mod(); if (sorte(0.55)) kit(1); if (sorte(0.4)) nade(2); }
       if (n === 2) { gun(this.rgun('casa'), 1, 1); am(0, 1.3); mod(); kit(1); if (sorte(0.6)) nade(2); }
-      if (n === 3) { gun(um(['fuzil', 'metranca', 'escopeta', 'carabina', 'revolver', 'besta', 'chamas', 'ak', 'dupla', 'pistolao', 'mini']), 2, 2); am(0, 1.6); mod(); mod(); kit(2); nade(3); if (sorte(0.35)) L.push({ k: 'slow' }); }
+      if (n === 3) { gun(um(['fuzil', 'metranca', 'escopeta', 'carabina', 'revolver', 'besta', 'chamas', 'ak', 'dupla', 'pistolao', 'mini', 'tatico', 'bull', 'pesada', 'autoesc', 'rajada']), 2, 2); am(0, 1.6); mod(); mod(); kit(2); nade(3); if (sorte(0.35)) L.push({ k: 'slow' }); }
       if (n === 4) { gun(um(['fuzil', 'sniper', 'giratoria', 'carabina', 'chamas', 'metranca', 'ak', 'fal', 'pistolao']), 3, 3); am(0, 2); am(0, 1.5); mod(); mod(); kit(2); nade(4); if (sorte(0.6)) L.push({ k: 'slow' }); }
       if (n === 5) { const A = ['bazuca', 'sniper', 'giratoria', 'fuzil'].sort(() => Math.random() - 0.5); if (!A.slice(0, 2).some(a => a === 'bazuca' || a === 'sniper')) A[0] = sorte(0.5) ? 'bazuca' : 'sniper'; gun(A[0], 3, 9); gun(A[1], 3, 9); am(0, 2); mod(); mod(); kit(3); nade(5); L.push({ k: 'slow' }); }
       return L;

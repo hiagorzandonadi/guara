@@ -1,6 +1,6 @@
 // O corpo por trás da arma: saque de cada uma, passo, corrida, pulo, mira macia, coice com peso, recarga por etapa com som, coronhada, olhar a arma e carregador que cai no chão.
 {
-  const LEV = { ak: 1.05, fal: 1.12, dupla: 0.95, pistolao: 0.7, mini: 0.6, pistola: 0.55, revolver: 0.62, metranca: 0.75, thompson: 1.05, fuzil: 1, carabina: 1, escopeta: 1.12, besta: 0.95, chamas: 1.25, sniper: 1.3, bazuca: 1.55, giratoria: 1.75 }, CURTA = { pistolao: 1, pistola: 1, revolver: 1 }, PESADA = { bazuca: 1, giratoria: 1, chamas: 1 };
+  const LEV = { ak: 1.05, fal: 1.12, dupla: 0.95, pistolao: 0.7, mini: 0.6, tatico: 0.98, bull: 0.75, pesada: 1.45, autoesc: 1.2, rajada: 0.58, pistola: 0.55, revolver: 0.62, metranca: 0.75, thompson: 1.05, fuzil: 1, carabina: 1, escopeta: 1.12, besta: 0.95, chamas: 1.25, sniper: 1.3, bazuca: 1.55, giratoria: 1.75 }, CURTA = { rajada: 1, pistolao: 1, pistola: 1, revolver: 1 }, PESADA = { bazuca: 1, giratoria: 1, chamas: 1 };
   const novo = () => ({ id: '', saq: 9, sq: 1, longo: 0, visto: {}, s: 0, sv: 0, sp: 0, fo: 0, mx: 0, mv: 0, k: 0, kx: 0, tg: 0, cr: 0, cv: 0, cx: 0, cxv: 0, vy: 0, ar: 0, iw: 0, an: '', ei: 0, cai: null, r0: 0, giz: 0 }); let g = novo(); const sm = x => x * x * (3 - 2 * x), bump = (u, a, b, c) => u <= a || u >= c ? 0 : u < b ? sm((u - a) / (b - a)) : 1 - sm((u - b) / (c - b));
   const E = new THREE.Euler(), M4 = new THREE.Matrix4(), I4 = new THREE.Matrix4(), v1 = V3(), v2 = V3(), v3 = V3(), FZ = V3(0, 0, 1), QX = new THREE.Quaternion(), QY = new THREE.Quaternion(), UX = V3(1, 0, 0), UY = V3(0, 1, 0);
   // sons na hora certa do movimento; a lista só anda para a frente
@@ -8,7 +8,7 @@
   const toca = (nome, u, L) => { if (g.an !== nome) { g.an = nome; g.ei = 0; while (g.ei < L.length && L[g.ei][0] < u - 0.12) g.ei++; } while (g.ei < L.length && u >= L[g.ei][0]) { const [, k, v = 1] = L[g.ei++]; if (!Z.demo && Snd.toca) Snd.toca(k, { v: (SOM[k] || 0.5) * v, pan: 0.12, eco: 0.06 }); } };
 
   // ---------- recarga de carregador: tática guarda o pente, vazia joga fora e puxa o ferrolho ----------
-  const C0 = { ak: -0.5, fal: -0.48, pistolao: 0.5, mini: 0.3, fuzil: -0.5, metranca: -0.42, sniper: -0.36, carabina: -0.46, thompson: -0.3, chamas: -0.34, giratoria: -0.16, pistola: 0.5 };
+  const C0 = { ak: -0.5, fal: -0.48, pistolao: 0.5, mini: 0.3, tatico: -0.48, bull: -0.3, pesada: -0.4, autoesc: -0.4, rajada: 0.5, fuzil: -0.5, metranca: -0.42, sniper: -0.36, carabina: -0.46, thompson: -0.3, chamas: -0.34, giratoria: -0.16, pistola: 0.5 };
   const LISTA = { // sons de cada arma nas duas recargas
     chamas: [[[0.03, 'valvula'], [0.17, 'tampa'], [0.36, 'capa'], [0.545, 'fog_entra'], [0.665, 'trava'], [0.78, 'valvula']], [[0.03, 'valvula'], [0.1, 'tampa'], [0.27, 'capa'], [0.5, 'fog_entra'], [0.6, 'trava'], [0.76, 'valvula']]],
     giratoria: [[[0.03, 'tampa'], [0.17, 'pente_sai'], [0.36, 'capa'], [0.545, 'pente_entra'], [0.64, 'fita'], [0.8, 'tampa']], [[0.03, 'tampa'], [0.1, 'pente_sai'], [0.27, 'capa'], [0.5, 'pente_entra'], [0.62, 'fita'], [0.84, 'tampa']]],
@@ -39,7 +39,7 @@
     ombro(o, u) { toca('saq', u, [[0.05, 'capa'], [0.44, 'coronha', 0.5]]); const h = 1 - sm(clamp(u / 0.5, 0, 1)); o.R.rx += h * 0.75; o.R.z += h * 0.16; o.R.y += bump(u, 0.42, 0.56, 0.9) * -0.035; o.R.rz -= h * 0.4; },
     gira(o, u) { toca('saq', u, [[0.05, 'capa'], [0.36, 'tampa', 0.6]]); Z.ga += Math.sin(clamp(u, 0, 1) * Math.PI) * o.dt * 20; const h = bump(u, 0.02, 0.35, 1); o.R.rx += h * 0.16; o.R.rz -= h * 0.12; o.R.y -= bump(u, 0.3, 0.45, 0.8) * 0.03; },
     chama(o, u) { toca('saq', u, [[0.05, 'capa'], [0.4, 'valvula']]); const h = bump(u, 0.05, 0.45, 1); o.R.ry += h * 0.32; o.R.rz -= h * 0.32; o.R.rx += h * 0.1; o.R.x -= h * 0.05; }, corda(o, u) { toca('saq', u, [[0.05, 'capa'], [0.45, 'corda_trava', 0.5]]); const h = bump(u, 0.05, 0.4, 1); o.R.rx += h * 0.2; o.R.rz -= h * 0.45; o.R.y += h * 0.03; },
-  }, SACA = { ak: ['ferro', 0.8], fal: ['ferro', 0.85], dupla: ['tambor', 0.75], pistolao: ['corre', 0.68], mini: ['ferro', 0.6], pistola: ['corre', 0.62], fuzil: ['ferro', 0.8], metranca: ['ferro', 0.7], thompson: ['ferro', 0.8], carabina: ['ferro', 0.75], escopeta: ['bomba', 0.72], sniper: ['trinco', 0.95], revolver: ['tambor', 0.8], bazuca: ['ombro', 0.9], giratoria: ['gira', 1.0], chamas: ['chama', 0.85], besta: ['corda', 0.7] };
+  }, SACA = { ak: ['ferro', 0.8], fal: ['ferro', 0.85], dupla: ['tambor', 0.75], pistolao: ['corre', 0.68], mini: ['ferro', 0.6], tatico: ['ferro', 0.75], bull: ['ferro', 0.65], pesada: ['ferro', 1], autoesc: ['ferro', 0.9], rajada: ['corre', 0.6], pistola: ['corre', 0.62], fuzil: ['ferro', 0.8], metranca: ['ferro', 0.7], thompson: ['ferro', 0.8], carabina: ['ferro', 0.75], escopeta: ['bomba', 0.72], sniper: ['trinco', 0.95], revolver: ['tambor', 0.8], bazuca: ['ombro', 0.9], giratoria: ['gira', 1.0], chamas: ['chama', 0.85], besta: ['corda', 0.7] };
 
   const { xreset, arm, xinit, xstep } = Z;
   const gesto = function (o) {

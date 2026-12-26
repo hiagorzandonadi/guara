@@ -5,45 +5,65 @@
 <title>Guará, sobrevivência zumbi em mundo aberto</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Jogo brasileiro de zumbi em primeira pessoa. Construa de dia, segure a noite, sozinho ou com até 3 amigos. Grátis no PC e no celular.">
-<meta property="og:title" content="Guará"><meta property="og:description" content="Construa de dia. Segure a noite. Com seus amigos."><meta property="og:image" content="https://hiagorzandonadi.github.io/guara/fotos/praia.jpg">
-<meta name="theme-color" content="#120f16"><link rel="icon" href="icone.png">
+<meta property="og:title" content="Guará"><meta property="og:description" content="Construa de dia. Segure a noite. Com seus amigos."><meta property="og:image" content="https://hiagorzandonadi.github.io/guara/fotos/voo.jpg">
+<meta name="theme-color" content="#17131c"><link rel="icon" href="icone.png">
 <script>
 // convite de sala e quem já instalou no celular vão direto para o jogo
 if (/[?&]sala=/.test(location.search) || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches) location.replace('jogar/index.html' + location.search);
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Chango&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Chango&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--noite:#120f16;--areia:#fff1d6;--barro:#e2301c;--sol:#ffb03a}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--noite);color:var(--areia);font:500 clamp(18px,1.25vw,21px)/1.5 "Barlow Semi Condensed",sans-serif;-webkit-text-size-adjust:100%}
-h1,h2{margin:0;text-wrap:balance}h1{font:400 clamp(68px,14vw,210px)/.86 Chango,sans-serif;letter-spacing:-.02em;color:var(--areia)}h2{font-weight:800;font-size:clamp(34px,4.4vw,64px);line-height:1.02}p{margin:0;max-width:34em}
+:root{color-scheme:dark;--noite:#17131c;--areia:#fff1d6;--barro:#e2301c;--sol:#ffb03a;--terra:#2a1712;--lado:clamp(20px,5vw,88px)}
+*{box-sizing:border-box}body{margin:0;background:var(--noite);color:var(--areia);font:500 clamp(18px,1.3vw,22px)/1.45 "Barlow Semi Condensed",sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}h1,h2{font-family:Chango,sans-serif;font-weight:400;text-wrap:balance}h2{font-size:clamp(36px,5.6vw,92px);line-height:.98;letter-spacing:-.01em}p{max-width:32em;text-wrap:pretty}img{display:block;max-width:100%}
 a{color:inherit}a:focus-visible{outline:3px solid var(--sol);outline-offset:4px}
-.capa{position:relative;min-height:100svh;display:grid;align-content:end;gap:22px;padding:clamp(22px,5vw,80px);padding-bottom:max(clamp(22px,5vw,64px),env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(18,15,22,.94),rgba(18,15,22,.35) 48%,rgba(18,15,22,0) 75%),url(fotos/praia.jpg) 50% 40%/cover}
-.capa p{font-size:clamp(20px,1.9vw,30px);line-height:1.32}
-.bt{display:flex;flex-wrap:wrap;gap:12px}.bt a{display:block;text-decoration:none;padding:15px 26px;border-radius:12px;font-weight:700;font-size:23px;line-height:1.1;background:rgba(255,241,214,.16)}.bt a small{display:block;font-weight:500;font-size:16px;margin-top:4px;opacity:.86}.bt a.v{background:var(--barro);color:#fff}.bt a:hover{filter:brightness(1.12)}
-.cel .bt a.pc{order:2;background:rgba(255,241,214,.16)}.cel .bt a.mo{background:var(--barro);color:#fff}
-.cena{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);align-items:center;gap:clamp(20px,4vw,72px);padding:clamp(20px,4vw,60px) clamp(22px,5vw,80px)}.cena img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px}.cena div{display:grid;gap:14px}.cena:nth-of-type(odd) img{order:2}.cena:nth-of-type(odd){grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
-.inst{padding:clamp(48px,8vw,120px) clamp(22px,5vw,80px);background:var(--areia);color:#2a1712;display:grid;gap:28px}.inst ol{margin:0;padding-left:1.3em;max-width:40em;display:grid;gap:10px}.inst .bt a{background:#2a1712;color:var(--areia)}.inst .bt a.v{background:var(--barro);color:#fff}
-footer{padding:28px clamp(22px,5vw,80px) 44px;font-size:17px;opacity:.8}
-@media(max-width:760px){.cena,.cena:nth-of-type(odd){grid-template-columns:1fr}.cena:nth-of-type(odd) img{order:0}.bt a{width:100%}.capa{background-position:0 0,62% 40%}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.bt{display:flex;flex-wrap:wrap;gap:12px}.bt a{display:block;text-decoration:none;padding:16px 28px;border-radius:12px;font-weight:700;font-size:clamp(21px,1.6vw,26px);line-height:1.1;background:rgba(23,19,28,.72);color:#fff;transition:background .15s}.bt a small{display:block;font-weight:500;font-size:17px;margin-top:4px}.bt a:hover{background:#17131c}.bt a.v{background:var(--barro)}.bt a.v:hover{background:#f4442e}
+.cel .bt .pc{order:2;background:rgba(23,19,28,.72)}.cel .bt .mo{background:var(--barro)}
+
+.capa{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:max(clamp(20px,4vh,48px),env(safe-area-inset-top)) var(--lado) max(clamp(24px,6vh,64px),env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(23,19,28,.9),rgba(23,19,28,.2) 42%,transparent 62%),url(fotos/voo.jpg) 38% 20%/cover}
+.capa h1{font-size:clamp(76px,17vw,300px);line-height:.8;letter-spacing:-.03em;margin-left:-.04em;align-self:flex-end;color:var(--areia);text-shadow:0 6px 40px rgba(40,20,10,.35)}
+.capa div.b{display:grid;gap:22px}.capa p{font-size:clamp(22px,2.1vw,34px);line-height:1.22;font-weight:600;max-width:24em}
+
+.dia{position:relative;min-height:min(100svh,62vw);display:grid;align-content:end;gap:14px;padding:clamp(28px,6vw,96px) var(--lado);background-size:cover;background-position:50% 45%}
+.dia p{font-size:clamp(19px,1.6vw,26px)}
+.d1{background-image:linear-gradient(90deg,rgba(60,28,10,.82),rgba(60,28,10,.35) 46%,transparent 70%),url(fotos/horda.jpg)}
+.d2{background-image:linear-gradient(90deg,rgba(9,10,26,.86),rgba(9,10,26,.35) 48%,transparent 72%),url(fotos/noite.jpg)}
+
+.arm{background:var(--areia);color:var(--terra);padding:clamp(48px,8vw,130px) var(--lado)}.arm header{display:grid;gap:14px;margin-bottom:clamp(24px,4vw,56px)}
+.arm ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr));gap:clamp(14px,2vw,32px) clamp(12px,2vw,36px)}.arm li{font-weight:700;font-size:20px;line-height:1.15}.arm img{width:100%;height:auto;filter:drop-shadow(0 8px 6px rgba(70,35,15,.28));transition:transform .25s}.arm li:hover img{transform:translateY(-5px) rotate(-3deg)}.arm li.n::after{content:"Nova";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--barro);color:#fff;font-size:15px}
+
+.x1{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--barro);color:#fff;align-items:stretch}.x1 div{display:grid;align-content:center;gap:16px;padding:clamp(36px,6vw,96px) var(--lado)}.x1 h2{font-size:clamp(84px,14vw,240px);line-height:.8}.x1 p{font-size:clamp(19px,1.6vw,26px);font-weight:600}.x1 img{width:100%;height:100%;min-height:320px;object-fit:cover;object-position:40% 50%}
+
+.voz{padding:clamp(48px,8vw,130px) var(--lado);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,88px);align-items:center}.voz>div{display:grid;gap:18px}.voz dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:20px 22px;align-items:center}.voz dt{font-weight:800;font-size:24px;line-height:1;background:var(--areia);color:var(--terra);border-radius:10px;padding:18px 20px;box-shadow:0 6px 0 #b79f78;text-align:center;white-space:nowrap}.voz dd{margin:0}.voz dd b{display:block;font-size:1.25em;line-height:1.15}.voz img{border-radius:14px;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+
+.lug{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:clamp(190px,24vw,430px);gap:6px}.lug figure{margin:0;position:relative;overflow:hidden}.lug figure:first-child{grid-row:span 2}.lug figure:nth-child(4){grid-column:span 2}.lug img{width:100%;height:100%;object-fit:cover;transition:transform .8s}.lug figure:hover img{transform:scale(1.04)}.lug figcaption{position:absolute;inset:auto 0 0;padding:44px 18px 14px;font-weight:700;font-size:clamp(20px,1.8vw,28px);line-height:1.1;background:linear-gradient(0deg,rgba(23,19,28,.8),transparent)}
+.seg{padding:clamp(40px,6vw,96px) var(--lado);display:grid;gap:14px}
+
+.inst{padding:clamp(48px,8vw,120px) var(--lado);background:var(--sol);color:var(--terra);display:grid;gap:26px}.inst ol{padding-left:1.3em;max-width:38em;display:grid;gap:10px}
+footer{padding:26px var(--lado) max(40px,env(safe-area-inset-bottom));font-size:17px}
+@media(max-width:820px){.x1,.voz{grid-template-columns:minmax(0,1fr)}.x1 img{height:62vw}.bt a{width:100%}.capa{background-position:0 0,61% 20%}.dia{min-height:88svh}.d1,.d2{background-position:0 0,62% 50%}.d1{background-position:0 0,70% 50%}.d1{background-image:linear-gradient(0deg,rgba(60,28,10,.92),rgba(60,28,10,.3) 55%,transparent),url(fotos/horda.jpg)}.d2{background-image:linear-gradient(0deg,rgba(9,10,26,.94),rgba(9,10,26,.3) 55%,transparent),url(fotos/noite.jpg)}.lug{grid-template-columns:1fr 1fr;grid-auto-rows:44vw}.lug figure:first-child{grid-column:span 2;grid-row:auto}.lug figure:nth-child(4){grid-column:span 2}.arm li{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="capa">
   <h1>Guará</h1>
-  <p>De dia você junta madeira e levanta a base. De noite eles vêm. Mundo aberto, zumbis e seus amigos na mesma praia.</p>
-  <div class="bt"><a class="v pc" href="https://github.com/hiagorzandonadi/guara/releases/latest/download/Guara-Instalar.exe">Baixar para Windows<small>Grátis, 113 MB</small></a><a class="mo" href="jogar/index.html">Jogar no celular<small>Direto na página, sem baixar nada</small></a></div>
+  <div class="b"><p>Mundo aberto, zumbis e seus amigos na mesma praia. De dia você constrói. De noite eles vêm.</p>
+  <div class="bt"><a class="v pc" href="https://github.com/hiagorzandonadi/guara/releases/latest/download/Guara-Instalar.exe">Baixar para Windows<small>Grátis, 113 MB</small></a><a class="mo" href="jogar/index.html"><span>Jogar no celular</span><small>Direto na página, sem baixar nada</small></a></div></div>
 </header>
 <main>
-<section class="cena"><img src="fotos/dia.jpg" alt="Dunas, palmeiras e um morro ao fundo, vistos por quem segura um fuzil" width="1600" height="900" loading="lazy"><div><h2>Uma campanha com 20 missões</h2><p>Você acorda na praia com uma pistola e doze balas. Daí em diante é conserto de carro, fuga, resgate, avião e um coronel que não quer você vivo.</p></div></section>
-<section class="cena"><img src="fotos/noite.jpg" alt="Zumbis chegando no posto de gasolina à noite" width="1600" height="900" loading="lazy"><div><h2>A noite sempre chega</h2><p>Paredes, portas, espinhos, torretas e móveis para montar a base do seu jeito. Eles quebram o que estiver no caminho.</p></div></section>
-<section class="cena"><img src="fotos/acampamento.jpg" alt="Dois personagens de terno ao lado da fogueira e de uma caminhonete vermelha" width="1600" height="900" loading="lazy"><div><h2>Até quatro no mesmo mundo</h2><p>Adicione amigos pelo código. Quando um abre o mundo, aparece para o outro entrar. As missões são as mesmas para todos, e um dirige enquanto o outro atira.</p></div></section>
-<section class="cena"><img src="fotos/vila.jpg" alt="Zumbi entre as cabanas de madeira da vila na floresta" width="1600" height="900" loading="lazy"><div><h2>Tem coisa escondida</h2><p>Praia, cidade, floresta, neve e mina. E sete segredos que nenhum mapa mostra.</p></div></section>
+<section class="dia d1"><h2>De dia, corra atrás</h2><p>São 20 missões, da praia até um coronel que não quer você vivo. No caminho tem carro para consertar, avião, casa para revirar e base para levantar.</p></section>
+<section class="dia d2"><h2>De noite, segure</h2><p>Paredes, espinhos, torretas e o que mais você conseguir montar. Eles quebram o que estiver na frente.</p></section>
+<section class="arm"><header><h2>22 armas</h2><p>Ache, pinte, ponha mira e silenciador. Cada uma tem recarga, som e coice próprios.</p></header><ul><li class="n"><img src="armas/tatico.webp" alt="" width="300" height="115" loading="lazy">Fuzil tático</li><li class="n"><img src="armas/bull.webp" alt="" width="300" height="115" loading="lazy">Compacta 50</li><li class="n"><img src="armas/pesada.webp" alt="" width="300" height="115" loading="lazy">Metralhadora pesada</li><li class="n"><img src="armas/autoesc.webp" alt="" width="300" height="115" loading="lazy">Escopeta automática</li><li class="n"><img src="armas/rajada.webp" alt="" width="300" height="115" loading="lazy">Pistola rajada</li><li><img src="armas/fuzil.webp" alt="" width="300" height="115" loading="lazy">Fuzil</li><li><img src="armas/escopeta.webp" alt="" width="300" height="115" loading="lazy">Escopeta</li><li><img src="armas/metranca.webp" alt="" width="300" height="115" loading="lazy">Metralhadora</li><li><img src="armas/sniper.webp" alt="" width="300" height="115" loading="lazy">Sniper</li><li><img src="armas/bazuca.webp" alt="" width="300" height="115" loading="lazy">Bazuca</li><li><img src="armas/pistola.webp" alt="" width="300" height="115" loading="lazy">Pistola</li><li><img src="armas/revolver.webp" alt="" width="300" height="115" loading="lazy">Revólver</li><li><img src="armas/carabina.webp" alt="" width="300" height="115" loading="lazy">Carabina</li><li><img src="armas/besta.webp" alt="" width="300" height="115" loading="lazy">Besta</li><li><img src="armas/chamas.webp" alt="" width="300" height="115" loading="lazy">Lança-chamas</li><li><img src="armas/giratoria.webp" alt="" width="300" height="115" loading="lazy">Giratória</li><li><img src="armas/thompson.webp" alt="" width="300" height="115" loading="lazy">Thompson</li><li><img src="armas/ak.webp" alt="" width="300" height="115" loading="lazy">AK</li><li><img src="armas/fal.webp" alt="" width="300" height="115" loading="lazy">Rifle de batalha</li><li><img src="armas/dupla.webp" alt="" width="300" height="115" loading="lazy">Cano duplo</li><li><img src="armas/pistolao.webp" alt="" width="300" height="115" loading="lazy">Pistolão</li><li><img src="armas/mini.webp" alt="" width="300" height="115" loading="lazy">Mini</li></ul></section>
+<section class="x1"><div><h2>X1</h2><p>Chame um amigo para uma arena pequena. Os dois com a mesma arma, que troca a cada rodada. Ganha quem fizer cinco.</p></div><img src="fotos/x1.jpg" alt="Duelo na arena: um jogador mira no outro perto dos contêineres" width="1600" height="900" loading="lazy"></section>
+<section class="voz"><div><h2>Até quatro no mesmo mundo</h2><p>Adicione pelo nickname. Seu amigo abre o mundo, você vê na hora e entra. As missões valem para todos.</p><dl><dt>Caps Lock</dt><dd><b>Fala com quem está perto</b>Quanto mais longe, mais baixo.</dd><dt>Ao lado do 1</dt><dd><b>Fala no rádio</b>O grupo inteiro ouve, de qualquer lugar.</dd></dl></div><img src="fotos/amigo.jpg" alt="Um amigo armado na praia, ao lado do bugue e do avião" width="1600" height="900" loading="lazy"></section>
+<section class="lug" aria-label="Lugares do jogo"><figure><img src="fotos/praia.jpg" alt="" width="1600" height="900" loading="lazy"><figcaption>Praia</figcaption></figure><figure><img src="fotos/cidade.jpg" alt="" width="1600" height="900" loading="lazy"><figcaption>Cidade</figcaption></figure><figure><img src="fotos/vila.jpg" alt="" width="1600" height="900" loading="lazy"><figcaption>Floresta</figcaption></figure><figure><img src="fotos/acampamento.jpg" alt="" width="1600" height="900" loading="lazy"><figcaption>Seu acampamento</figcaption></figure></section>
+<section class="seg"><h2>E sete segredos</h2><p>Nenhum mapa mostra onde eles estão.</p></section>
 </main>
-<section class="inst"><h2>Como instalar no PC</h2>
-<ol><li>Baixe e abra o arquivo Guara-Instalar.exe.</li><li>O Windows pode mostrar um aviso azul, porque o jogo é novo e ainda não tem assinatura paga. Toque em Mais informações e em Executar assim mesmo.</li><li>O jogo abre sozinho e deixa um atalho na área de trabalho.</li></ol>
-<div class="bt"><a class="v pc" href="https://github.com/hiagorzandonadi/guara/releases/latest/download/Guara-Instalar.exe">Baixar para Windows</a><a class="mo" href="jogar/index.html">Jogar no navegador</a></div></section>
+<section class="inst"><h2>Instale no PC</h2>
+<ol><li>Baixe e abra o arquivo Guara-Instalar.exe.</li><li>O Windows pode mostrar um aviso azul, porque o jogo é novo e ainda não tem assinatura paga. Clique em Mais informações e em Executar assim mesmo.</li><li>O jogo abre sozinho e deixa um atalho na área de trabalho.</li></ol>
+<div class="bt"><a class="v pc" href="https://github.com/hiagorzandonadi/guara/releases/latest/download/Guara-Instalar.exe">Baixar para Windows</a><a class="mo" href="jogar/index.html"><span>Jogar no celular</span></a></div></section>
 <footer>Guará é um jogo independente feito no Brasil. As imagens desta página foram tiradas dentro do jogo.</footer>
-<script>if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('cel'); else document.querySelector('.capa .mo').firstChild.textContent = 'Jogar no navegador';</script>
+<script>if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('cel'); else for (const a of document.querySelectorAll('.mo span')) a.textContent = 'Jogar no navegador';</script>
 </body>
 </html>
