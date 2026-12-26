@@ -256,8 +256,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 
 // ---------- laço ----------
 let q = 1, slow = 0, fast = 0, lastT = 0;
-function size() { const w = innerWidth || 1, h = innerHeight || 1, pr = Math.min(devicePixelRatio || 1, 2) * q; renderer.setPixelRatio(1); renderer.setSize(Math.round(w * pr), Math.round(h * pr), false); post.size(Math.round(w * pr), Math.round(h * pr), q > 0.6 ? 1 : 0); cam.view = null; cam.aspect = w / h; M.puff.uniforms.uPx.value = h * pr * 0.8; }
+function size() { const v = $('view'), w = v.clientWidth || innerWidth || 1, h = v.clientHeight || innerHeight || 1, pr = Math.min(devicePixelRatio || 1, 2) * q; renderer.setPixelRatio(1); renderer.setSize(Math.round(w * pr), Math.round(h * pr), false); post.size(Math.round(w * pr), Math.round(h * pr), q > 0.6 ? 1 : 0); cam.view = null; cam.aspect = w / h; M.puff.uniforms.uPx.value = h * pr * 0.8; }
 addEventListener('resize', size);
+  // o iPhone avisa que girou antes de girar de fato: confere o tamanho desenhado e refaz se a proporção não bater
+  setInterval(() => { const v = $('view'), a = v.clientWidth / v.clientHeight; if (a > 0 && (Math.abs(cam.aspect - a) > 0.004 || Math.abs(v.width / v.height - a) > 0.02)) size(); }, 300);
 function advance(dt) { const n = Math.max(1, Math.ceil(dt / 0.0085)); for (let i = 0; i < n; i++) step(dt / n); World.update(S.d); }
 function frame(now) {
   requestAnimationFrame(frame); const gapT = now - lastT, raw = clamp(gapT / 1000, 0, 0.1); lastT = now; let dt = Math.min(raw, 0.05); if (mode === 'pause') dt = 0; time += dt;

@@ -41,7 +41,7 @@ const ekey = e => e.t + Math.round(e.d) + ',' + Math.round(e.x);
     xreset() {
       xreset.call(this); this.p.metal = 10; this.pull = this.thr = 0; this.aimN = this.dash = false; this.rings = []; this.garages = []; this.mem = { gone: new Set(), open: new Set() }; this.strayT = 3; this.shotT = 0; if (!save.car) save.car = { paint: 0 }; if (!this.demo) this.guns.push({ g: GUNS[6], a: 32 });
       const W = this.load; this.load = null; if (!W) return; for (const k of KEEP) if (W.p[k] !== undefined) this.p[k] = W.p[k]; this.guns = W.guns.map(([id, a]) => ({ g: GUNS.find(g => g.id === id), a })).filter(q => q.g); this.p.w = Math.min(this.p.w, this.guns.length - 1); this.wave = W.wave - 1; this.score = W.score; this.kills = W.kills; this.heads = W.heads; this.opened = W.opened; this.builds = W.builds; this.mem = { gone: new Set(W.gone), open: new Set(W.open) }; this.hour = 5 * (W.wave - 1) + 0.6;
-      World.open(-this.p.z, this.p.x, true); this.cars = []; this.drops = []; this.region(); this.p.y = this.floorY(this.p.x, this.p.z, 1e9); if (!this.cars.length) this.cars.push({ id: 'casa', x: this.p.x + 6, z: this.p.z, y: 0, yaw: 0, v: 0 }); this.p.nades -= this.p.nwave;
+      World.open(-this.p.z, this.p.x, true); this.cars = []; this.drops = []; this.region(); this.p.y = this.floorY(this.p.x, this.p.z, 1e9); if (!this.cars.length) this.cars.push({ id: 'casa', x: this.p.x + 6, z: this.p.z, y: 0, yaw: 0, v: 0 }); this.p.nades = Math.max(this.p.nades - this.p.nwave, 0);
     },
     // ---------- mundo salvo ----------
     keep() {

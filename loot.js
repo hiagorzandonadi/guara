@@ -127,7 +127,7 @@ const iconOf = it => { const k = kindOf(it); return ICON[k === 'gun' ? idOf(it) 
     use(...a) { const n = this.near(); if (n && n.k === 'item') return this.grabItem(n.o); if (n && n.k === 'bau') return this.openBox(n.o); return use.apply(this, a); },
     chew(b, d) { if (b.k !== 'bau') chew.call(this, b, d); },
     xstep(dt) {
-      xstep.call(this, dt); if (this.demo) return; const p = this.p; this.slowT = Math.max(this.slowT - dt, 0); p.kits = Math.min(p.kits, CAPK); p.nades = Math.min(p.nades, CAPN); if (!this.G.melee && p.ammo <= 0 && p.relT <= 0 && !this.build && (this.res() > 0 || this.fire)) this.reload();
+      xstep.call(this, dt); if (this.demo) return; const p = this.p; this.slowT = Math.max(this.slowT - dt, 0); p.kits = Math.min(p.kits, CAPK); p.nades = clamp(p.nades, 0, CAPN); if (!this.G.melee && p.ammo <= 0 && p.relT <= 0 && !this.build && (this.res() > 0 || this.fire)) this.reload();
       for (const e of this.items) this.itemFis(e, dt);
       this.items = this.items.filter(e => e.l === undefined || e.l > 0);
     },

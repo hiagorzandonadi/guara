@@ -24,7 +24,7 @@
     xreset() { xreset.call(this); this.gd = null; },
     guide(v) { save.tut = v ? 0 : STEPS.length; this.gd = null; store(); },
     hud() {
-      hud.call(this); const e = $('zguia'), n = STEPS.length; let i = save.tut || 0; if (this.demo || i >= n || mode !== 'zplay' || this.car || this.fly || this.G.board) { if (this.gd && mode === 'zinv') this.gd.inv = 1; e.hidden = true; return; }
+      hud.call(this); const e = $('zguia'), n = STEPS.length; let i = save.tut || 0; if (this.demo || i >= n || this.naCamp() && !this.guiaP || mode !== 'zplay' || this.car || this.fly || this.G.board) { if (this.gd && mode === 'zinv') this.gd.inv = 1; e.hidden = true; return; }
       const p = this.p, now = performance.now(); let g = this.gd; if (!g || g.i !== i) g = this.gd = { i, x: p.x, z: p.z, b: this.builds.length, st: this.stumps.length, a: p.ammo, w: p.w, t: 0, at: now, inv: g && g.inv, ok: 0 };
       g.t = (now - g.at) / 1000; if (g.w === p.w && p.ammo < g.a && !this.G.melee) g.shot = 1; g.a = p.ammo; g.w = p.w; const [id, txt, done] = STEPS[i];
       if (!g.ok && done(g)) { g.ok = now; if (id !== 'fim') Snd.play('ui'); } if (g.ok && now - g.ok > (id === 'fim' ? 0 : 650)) { save.tut = i + 1; store(); if (save.tut >= n) { e.hidden = true; toast('Agora é com você', 0, 'big'); } return; }
