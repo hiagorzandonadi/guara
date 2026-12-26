@@ -45,7 +45,12 @@
 
   Object.assign(Z, {
     // manda preparar todos os materiais de uma vez (a placa faz em paralelo), para nada engasgar no meio do jogo
-    init() { const d = renderer.debug, c = d.checkShaderErrors; d.checkShaderErrors = false; init.call(this); try { renderer.compile(scene, cam); } catch (e) {} d.checkShaderErrors = c; },
+    init() { const d = renderer.debug, c = d.checkShaderErrors; d.checkShaderErrors = false; init.call(this); try { renderer.compile(scene, cam); this.aquece(); } catch (e) {} d.checkShaderErrors = c; },
+    // desenha tudo uma vez, escondido, no carregamento: a primeira vez de cada coisa não engasga mais no meio do jogo
+    aquece() {
+      const t = performance.now(), L = []; scene.traverse(o => { L.push([o, o.visible, o.frustumCulled, o.count]); }); try { for (const [o] of L) { o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh && !o.count) o.count = 1; } post.render(scene, cam); if (Sh.rt && Sh.mat && GR.tem('som')) { scene.overrideMaterial = Sh.mat; renderer.setRenderTarget(Sh.rt); renderer.render(scene, Sh.cam); } }
+      finally { scene.overrideMaterial = null; renderer.setRenderTarget(null); for (const [o, v, f, n] of L) { o.visible = v; o.frustumCulled = f; if (o.isInstancedMesh) o.count = n; } } this.tAqD = performance.now() - t;
+    },
     xinit(im) {
       const n = 900, P = new Float32Array(n * 3), G = new Float32Array(n); for (let i = 0; i < n; i++) { P.set([Math.random(), Math.random(), Math.random()], i * 3); G[i] = Math.random(); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('g', new THREE.BufferAttribute(G, 1));
       this.poeira = new THREE.Points(g, M.po); this.poeira.frustumCulled = false; this.poeira.renderOrder = 5; scene.add(this.poeira); xinit.call(this, im);

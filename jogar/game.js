@@ -262,7 +262,7 @@ addEventListener('resize', size);
   setInterval(() => { const v = $('view'), a = v.clientWidth / v.clientHeight; if (a > 0 && (Math.abs(cam.aspect - a) > 0.004 || Math.abs(v.width / v.height - a) > 0.02)) size(); }, 300);
 function advance(dt) { const n = Math.max(1, Math.ceil(dt / 0.0085)); for (let i = 0; i < n; i++) step(dt / n); World.update(S.d); }
 function frame(now) {
-  requestAnimationFrame(frame); const gapT = now - lastT, raw = clamp(gapT / 1000, 0, 0.1); lastT = now; let dt = Math.min(raw, 0.05); if (mode === 'pause') dt = 0; time += dt;
+  requestAnimationFrame(frame); if (GR.pula(now)) return; const gapT = now - lastT, raw = clamp(gapT / 1000, 0, 0.1); lastT = now; let dt = Math.min(raw, 0.05); if (mode === 'pause') dt = 0; time += dt;
   GR.mede(gapT);
   if (Z.on) { time -= dt; Z.frame(dt); return; }
   if (mode === 'menu') { bot(); S.gap = 200; advance(dt); } else if (mode === 'play') { advance(dt); if (S.gap <= 0) over(); hud(); tips(); } else if (mode === 'over') { inp.hold = false; inp.steer = 0; S.v *= Math.exp(-1.2 * dt); advance(dt * 0.6); S.gap = 0; }

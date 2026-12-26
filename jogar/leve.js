@@ -15,7 +15,7 @@ const GR = {
   mat(m) { if (!m || !m.isShaderMaterial) return; const d = m.defines || (m.defines = {}), a = this.n < 2, b = this.n < 1, c = this.n < 0; if (!!d.LEVE === a && !!d.MINI === b && !!d.POBRE === c) return; if (c) d.POBRE = 1; else delete d.POBRE; if (a) d.LEVE = 1; else delete d.LEVE; if (b) d.MINI = 1; else delete d.MINI; m.needsUpdate = true; },
   // troca de nível: os materiais são refeitos na versão certa
   poe(n) {
-    this.n = n; this.sem = this.ant = this.bom = 0; this.teto = 1; for (const k in M) this.mat(M[k]); scene.traverse(o => { if (Array.isArray(o.material)) o.material.forEach(m => this.mat(m)); else this.mat(o.material); }); this.mat(post.fin); this.muda = 90; this.aplica();
+    this.n = n; this.sem = this.ant = this.bom = this.meio = this.r1 = this.perde = 0; this.teto = 1; for (const k in M) this.mat(M[k]); scene.traverse(o => { if (Array.isArray(o.material)) o.material.forEach(m => this.mat(m)); else this.mat(o.material); }); this.mat(post.fin); this.muda = 90; this.aplica();
     if (this.pronto) { q = 1; size(); Z.leveC = Z.touch || n < 2; if (typeof Miudo !== 'undefined') Miudo.k = ''; }
   },
   // troca sem congelar: manda a placa preparar a versão nova por trás e só muda quando ela estiver pronta
@@ -26,15 +26,23 @@ const GR = {
     const t0 = performance.now(), T = setInterval(() => { const fora = vez !== this.vez; if (!fora && performance.now() - t0 < 45000 && P.some(p => !g.getProgramParameter(p[0], x.COMPLETION_STATUS_KHR))) return; clearInterval(T); if (!fora) { this.indo = 0; this.poe(n); } setTimeout(() => { for (const [q, a, b] of P) { g.deleteProgram(q); g.deleteShader(a); g.deleteShader(b); } }, 3000); }, 150);
   },
   comeca() { this.ini = this.olha(); this.poe(this.alvo()); },
+  // ritmo: descobre a frequência do monitor; se ela é alta e o PC não segura todos os quadros, desenha um sim, um não. Ritmo parelho parece mais liso que muitos quadros tortos
+  T: 0, meio: 0, W: [], rl: 0, ld: 0, perde: 0, pc: 0, r1: 0,
+  pula(now) {
+    const d = now - this.rl; this.rl = now; if (d > 2 && d < 60) { const W = this.W; W.push(d); if (W.length > 150) { W.sort((a, b) => a - b); const t = W[40]; if (!this.T || t < this.T * 1.15) this.T = t; else if (++this.pc > 3) { this.T = t; this.pc = 0; } W.length = 0; } }
+    if (this.meio && now - this.ld < this.T * 1.6) return true; this.ld = now; return false;
+  },
   escala(w, h) { const d = Math.min(devicePixelRatio || 1, 2); return d * Math.min(1, Math.sqrt(this.CAP[this.n + 1] / Math.max(w * h * d * d, 1))) * q; },
   mede(g) { // g = tempo real entre dois quadros
-    if (document.hidden) return; this.pronto = 1; if (this.muda > 0) { this.muda--; this.S[0] = this.S[1] = 0; return; } const al = this.alvo(); if (save.graf && save.graf !== 'auto' && al !== this.n) { if (!this.indo) this.vai(al); return; }
-    if (g > 260 && ++this.S[2] < 4) return; if (g <= 260) this.S[2] = 0; const S = this.S; S[0]++; S[1] += Math.min(g, 1000); if (S[1] < 1300) return; const m = S[1] / S[0]; S[0] = S[1] = 0; this.fps = Math.round(1000 / m); if (save.graf === 'alto') return;
+    if (document.hidden) return; this.pronto = 1; if (this.muda > 0) { this.muda--; this.S[0] = this.S[1] = this.S[3] = 0; return; } const al = this.alvo(); if (save.graf && save.graf !== 'auto' && al !== this.n) { if (!this.indo) this.vai(al); return; }
+    if (g > 260 && ++this.S[2] < 4) return; if (g <= 260) this.S[2] = 0; const S = this.S; if (this.T && g > this.T * (this.meio ? 2 : 1) * 1.4) S[3]++; S[0]++; S[1] += Math.min(g, 1000); if (S[1] < 1300) return; const m = S[1] / S[0], P = this.perde = S[3] / S[0]; S[0] = S[1] = S[3] = 0; this.fps = Math.round(1000 / m);
+    if (this.T && this.T < 9.5 && !this.meio) { if (P > 0.06) { if (++this.r1 > 1) { this.meio = 1; this.muda = 20; } } else this.r1 = 0; if (m < 21) return; }
+    const alto = save.graf === 'alto';
     const au = !save.graf || save.graf === 'auto', desce = () => { if (this.indo) return; const n = this.n - 1; save.nivel = n; store(); this.vai(n); };
-    if (m > 21) {
-      this.bom = 0; if (this.sobe) { this.teto = q / 1.12; this.sobe = 0; } const nada = this.ant && m > this.ant * 0.93; this.sem = nada ? this.sem + 1 : 0; this.ant = m; const min = this.PISO[this.n + 1], pode = au && this.n > (this.forte ? 1 : -1);
-      if (pode && (m > 40 || this.sem > 1 || q <= min)) return desce(); if (q > min && this.sem < 3) { q = Math.max(q * (m > 30 ? 0.8 : 0.9), min); this.muda = 12; size(); }
-    } else { this.ant = this.sem = 0; if (m < 17.6 && q < this.teto) { if (++this.bom > 12) { this.bom = 0; this.sobe = 1; q = Math.min(q * 1.12, this.teto); this.muda = 12; size(); } } else { if (this.bom > 6) this.sobe = 0; this.bom = 0; } }
+    if (m > 21 || P > 0.12 && this.T) {
+      this.bom = 0; if (this.sobe) { this.teto = q / 1.12; this.sobe = 0; } const nada = this.ant && m > this.ant * 0.93; this.sem = nada ? this.sem + 1 : 0; this.ant = m; const min = alto ? 0.75 : this.PISO[this.n + 1], pode = au && this.n > (this.forte ? 1 : -1);
+      if (pode && m > 21 && (m > 40 || this.sem > 1 || q <= min)) return desce(); if (q > min && this.sem < 3) { q = Math.max(q * (m > 30 ? 0.8 : 0.9), min); this.muda = 12; size(); }
+    } else { this.ant = this.sem = 0; if (m < 17.6 && P < 0.03 && q < this.teto) { if (++this.bom > 12) { this.bom = 0; this.sobe = 1; q = Math.min(q * 1.12, this.teto); this.muda = 12; size(); } } else { if (this.bom > 6) this.sobe = 0; this.bom = 0; } }
   },
 };
 // números sorteados já prontos em figura: no leve, o ruído custa uma leitura em vez de quatro contas
