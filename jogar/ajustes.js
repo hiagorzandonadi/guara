@@ -25,8 +25,8 @@
     som: [
       { t: 'Volume do jogo', fx: [0, 100, 5, '%'], le: () => save.vol === undefined ? 100 : save.vol, poe: v => Snd.volume(v) },
       { t: 'Som', bot: ['mute3', 'song2'] },
-      { t: 'Música da abertura', d: 'Toca enquanto o jogo carrega.', op: () => window.TRILHA ? [['1', 'Ligada'], ['0', 'Desligada']] : null, le: () => TRILHA.ligada() ? '1' : '0', poe: v => TRILHA.amostra(v === '1') },
-      { t: 'Volume da abertura', fx: [0, 100, 5, '%'], le: () => window.TRILHA ? TRILHA.volume() : 0, poe: v => TRILHA.volume(v) },
+      { t: 'Música do lobby', d: 'Toca enquanto o jogo carrega e no menu.', op: () => window.TRILHA ? [['1', 'Ligada'], ['0', 'Desligada']] : null, le: () => TRILHA.ligada() ? '1' : '0', poe: v => TRILHA.amostra(v === '1') },
+      { t: 'Volume do lobby', fx: [0, 100, 5, '%'], le: () => window.TRILHA ? TRILHA.volume() : 0, poe: v => TRILHA.volume(v) },
       { t: 'Conversar no online', d: 'Perto: só ouve quem está por perto. Rádio: o grupo todo ouve.', op: () => [['aperta', 'Segurar para falar'], ['aberta', 'Microfone aberto'], ['nao', 'Desligado']], le: () => VOZ.modo(), poe: v => VOZ.muda(v) },
       { t: 'Volume dos amigos', fx: [0, 200, 10, '%'], le: () => save.vozv === undefined ? 100 : save.vozv, poe: v => { save.vozv = v; store(); } },
       { t: 'Teclas da voz', txt: () => Z.touch ? 'No celular, os botões Falar e Rádio aparecem na tela.' : `${kn('CapsLock')} fala com quem está perto. A ${kn('Backquote')} fala no rádio. Use fone para não dar eco.` },

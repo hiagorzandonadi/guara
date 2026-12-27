@@ -1,6 +1,6 @@
 // Segredos: coisas escondidas pelo mapa que nenhuma missão conta. Cada uma dá um prêmio na primeira vez e continua funcionando depois.
 {
-  const N = 7, OU = '#e8b23a', PE = '#8d8f92', LUGARES = { pato: [44, 172, 0.4], lapide: [-352, 604, 0.45], som: [300, 436, 0.6], lobo: [-468, 96, 2.4], mesa: [322, 44, 0.45] }, DISCO = [-404, 716];
+  const N = 8, OU = '#e8b23a', PE = '#8d8f92', LUGARES = { pato: [44, 172, 0.4], lapide: [-352, 604, 0.45], som: [300, 436, 0.6], lobo: [-468, 96, 2.4], mesa: [322, 44, 0.45] }, DISCO = [-404, 716];
   const MALHA = {
     pato: () => merge([part(Sph(1, 22, 16), '#f6c917', { p: [0, 0.75, 0], s: [1, 0.72, 1.3] }), part(Sph(0.6, 20, 14), '#f6c917', { p: [0, 1.75, 0.72] }), part(Sph(0.3, 14, 10), '#ee7a1c', { p: [0, 1.66, 1.3], s: [1.1, 0.42, 1] }), part(Sph(0.4, 12, 10), '#eebf10', { p: [0, 1.12, -1.2], s: [0.7, 0.7, 1] }), ...[1, -1].flatMap(s => [part(Sph(0.5, 14, 10), '#eebf10', { p: [s * 0.92, 0.9, -0.1], s: [0.35, 0.6, 1.3] }), part(Sph(0.09, 10, 8), '#15181b', { p: [s * 0.3, 1.94, 1.21] })])]),
     lapide: () => merge([part(Box(1.7, 0.22, 0.8), '#6f7275', { p: [0, 0.11, 0] }), part(Box(1.4, 1.5, 0.22), PE, { p: [0, 0.95, 0] }), part(Cyl(0.7, 0.7, 0.22, 24), PE, { p: [0, 1.7, 0], r: [Math.PI / 2, 0, 0] }), ...letreiro('DESCANSA', 0.17, '#2b2d30', 0, 1.72, 0.12), ...letreiro('A FOTO DE', 0.13, '#2b2d30', 0, 1.42, 0.12), ...letreiro('XXVIII GB', 0.17, '#7a1f16', 0, 1.12, 0.12), part(Box(1.5, 0.1, 2), '#5b4531', { p: [0, 0.05, 1.3] })]),
@@ -12,7 +12,7 @@
   const BOTAO = { pato: ['Apertar', 'apertar o pato'], lapide: ['Rezar', 'prestar homenagem'], som: ['Ligar', 'ligar o som'], lobo: ['Tocar', 'tocar no guará de ouro'], mesa: ['Sentar', 'fazer um brinde'] };
   const lista = () => Array.isArray(save.seg) ? save.seg : save.seg = [], luz = Z.sunAt;
   // prêmio só na primeira vez de cada segredo
-  const acha = (id, nome, dar) => { const L = lista(); if (L.includes(id)) return false; L.push(id); store(); dar(); Snd.play('up'); toast(`Segredo ${L.length} de ${N}: ${nome}`, 0, 'big'); if (L.length === N) { Z.p.max += 50; Z.p.hp = Z.p.max; toast('Você achou todos! +50 de vida máxima neste mundo', 0, 'good'); } return true; };
+  const acha = (id, nome, dar) => { const L = lista(); if (L.includes(id)) return false; if (save.seg8 === undefined) { save.seg8 = 1; save.segT = L.length >= 7; } L.push(id); store(); dar(); Snd.play('up'); toast(`Segredo ${L.length} de ${N}: ${nome}`, 0, 'big'); if (L.length === N && !save.segT) { Z.p.max += 50; Z.p.hp = Z.p.max; toast('Você achou todos! +50 de vida máxima neste mundo', 0, 'good'); } return true; };
   const festa = (x, y, z, n = 26) => { for (let i = 0; i < n; i++) puff(x, y, z, rnd(5), 2 + Math.random() * 4, rnd(5), 0.1, 1.2, 5, 7, 1); };
   const nota = (f, t, d, v, w) => { const c = Snd.ctx; if (c && !save.mute) Snd.tone(f, c.currentTime + t, d, v, w); };
   const FAZ = {
@@ -31,6 +31,7 @@
     step(dt) {
       if (!this.demo) { this.patoT = Math.max(0, this.patoT - dt); if (this.somT > 0 && !this.guest) { this.somT -= dt; const [x, d] = LUGARES.som; for (const q of this.zs) if (!q.dead && !q.dorm && !q.chefe && Math.hypot(q.x - x, q.z + d) < 32) { q.tonto = 0.3; q.yaw += dt * 7; } }
         if (this.discoV() && Math.hypot(this.p.x - DISCO[0], this.p.z + DISCO[1]) < 5 && !this.car && !this.fly) { this.discoT += dt; if (Math.random() < 0.5) puff(this.p.x + rnd(2), this.p.y + 0.2, this.p.z + rnd(2), 0, 7, 0, 0.12, 1, 5, -2, 1); if (this.discoT > 4) { this.discoT = -30; flash('#b8ffd8', 0.7); if (!acha('disco', 'eles também vieram para a praia', () => { for (const k in this.p.am) this.p.am[k] += 40; })) toast('Eles só queriam dar oi', 0, ''); this.p.hp = this.p.max; } } else if (this.discoT > 0) this.discoT = 0; else if (this.discoT < 0) this.discoT = Math.min(0, this.discoT + dt); }
+      if (!this.demo && mode === 'zplay' && !this.s8 && (this.s8T = (this.s8T || 0) + dt) > 6) { this.s8 = 1; let v = 0; try { v = localStorage.getItem('guara-s8'); } catch (e) {} if (v) acha('ouro', 'os guarás de ouro', () => { this.p.metal += 40; this.p.coco = (this.p.coco || 0) + 3; toast('+40 de sucata e 3 cocos', 0, 'good'); }); }
       return V.step.call(this, dt);
     },
     discoV() { return !this.demo && luz.call(this, this.hour) > 6; },

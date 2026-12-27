@@ -36,7 +36,7 @@ Roda no Windows, no navegador e no celular, sem cadastro com e-mail.
 - **Online:** até quatro no mesmo mundo, com voz de proximidade e rádio para o grupo.
 - **Corrida de prancha:** nove pistas, doze itens, manobras, campeonato, eliminação e contra o relógio.
 - **X1:** duelo contra um amigo em uma arena pequena.
-- **Sete segredos:** nenhum mapa mostra onde eles estão.
+- **Oito segredos:** nenhum mapa mostra onde eles estão.
 
 ## Como jogar
 
