@@ -1,0 +1,43 @@
+// Desafio secreto: quatro pedras com charadas e uma porta com quatro números. Os números mudam em cada mundo.
+KEEP.push('enig', 'enl');
+{
+  const { xinit, xreset, xstep, xdraw, near, use, xbind, pintaB, fechaB } = Z, LG = ['vila', 'bruxa', 'aviao', 'exer'], h = (i, s) => { let v = Math.imul((s | 0) ^ 0x5bd1e995, 2654435761) ^ Math.imul(i + 7, 40503); v = Math.imul(v ^ v >>> 15, 2246822519); v ^= v >>> 13; return (v >>> 0) / 4294967296; }, I = (i, a, b, s) => a + Math.floor(h(i, s) * (b - a + 1));
+  const CH = [
+    s => { const d = I(1, 4, 9, s), u = I(2, 3, 5, s); return [`Um calango caiu num poço de ${d + u - 1} metros. De dia sobe ${u}, de noite escorrega ${u - 1}. Em que dia ele sai?`, d]; },
+    s => { const n = I(3, 4, 10, s); return [`O sino da vila leva 5 segundos para dar 6 batidas. Quantos segundos leva para dar ${n}?`, n - 1]; },
+    s => { const e = I(4, 2, 4, s); return [`Entre ${3 ** e} moedas iguais, uma é falsa e pesa menos. Você só tem uma balança de dois pratos. Qual o menor número de pesagens que garante achar a falsa?`, e]; },
+    s => { const n = I(5, 2, 5, s), c = I(6, 1, 8, s), q = k => (n + k) ** 2 + c; return [`${[0, 1, 2, 3, 4].map(q).join(', ')}... Ache o próximo e fique só com o último algarismo.`, q(5) % 10]; },
+  ];
+  const cor = '#77716a', esc = '#4c4742';
+  Object.assign(Z, {
+    xinit(im) {
+      this.misc.estela = im(merge([part(Box(1.3, 0.35, 0.9), esc, { p: [0, 0.1, 0] }), part(Box(1, 2.3, 0.4), cor, { p: [0, 1.3, 0], r: [0.04, 0, 0.03] }), part(Box(0.86, 0.3, 0.38), cor, { p: [0.04, 2.5, 0], r: [0, 0, 0.12] }), ...[0, 1, 2, 3, 4].map(i => part(Box(0.62 - i % 2 * 0.16, 0.05, 0.03), '#2c2925', { p: [0, 1.95 - i * 0.24, 0.22 + i * 0.01] })), glowPart(Sph(0.09, 12, 10), GLOW(0.4, 1.8, 1.5), { p: [0, 2.3, 0.22] })]), 4);
+      const P = [part(Box(5, 0.4, 3), esc, { p: [0, 0.05, 0] })]; for (const s of [1, -1]) P.push(part(Box(0.9, 4, 1), cor, { p: [s * 1.75, 2.1, 0], r: [0, 0, s * 0.03] })); P.push(part(Box(4.8, 0.8, 1.15), cor, { p: [0, 4.35, 0], r: [0, 0, 0.02] }), part(Box(2.6, 3.7, 0.5), esc, { p: [0, 2.05, -0.1] })); for (let i = 0; i < 4; i++) P.push(part(Cyl(0.22, 0.22, 0.12, 20), '#a89f90', { p: [-0.87 + i * 0.58, 2, 0.18], r: [1.5708, 0, 0] }), glowPart(Sph(0.05, 8, 6), GLOW(0.4, 1.8, 1.5), { p: [-0.87 + i * 0.58, 2.42, 0.17] })); this.misc.portaE = im(merge(P), 1); xinit.call(this, im);
+    },
+    xreset() { xreset.call(this); const p = this.p; p.enig = p.enig || 0; p.enl = p.enl || 0; this.enO = null; this.enP = null; this.enB = 0; this.enD = [0, 0, 0, 0]; this.enA = 0; },
+    // onde fica cada pedra, a charada dela e a senha na ordem em que o sol nasce (de leste para oeste)
+    enigO() {
+      if (this.enO && this.enO.s === World.oseed) return this.enO; if (!this.lpl || !this.lpl('vila')) return null; const s = World.oseed | 0, P = LG.map((id, i) => { const L = this.lpl(id); let a = h(20 + i, s) * 6.28, x, z; for (let k = 0; k < 24; k++) { x = L.x + Math.sin(a) * (L.R + 9); z = L.z + Math.cos(a) * (L.R + 9); if (Terrain.h(-z, x) > 0.8) break; a += 0.26; } const [t, r] = CH[(i + s % 4 + 4) % 4](s + i); return { x, z, t, r, i }; });
+      let a = h(40, s) * 6.28, D = null; for (let k = 0; k < 60 && !D; k++) { const l = 430 + k * 5, x = Math.sin(a) * l, z = Math.cos(a) * l; if (Terrain.h(-z, x) > 1.5 && Math.hypot(x - PICO.x, z + PICO.d) > PICO.r + 40 && LUGS.slice(0, LUGN).every(q => { const L = this.lpl(q.id); return !L || Math.hypot(L.x - x, L.z - z) > L.R + 35; })) D = { x, z }; a += 0.41; } if (!D) D = { x: 0, z: 470 };
+      return this.enO = { s: World.oseed, P, D, c: [...P].sort((a, b) => b.x - a.x).map(q => q.r).join('') };
+    },
+    enigPerto() { if (this.net && this.riv || this.x1 || this.demo) return null; const E = this.enigO(), p = this.p; if (!E) return null; if (Math.hypot(E.D.x - p.x, E.D.z - p.z) < 4.2) return { porta: 1 }; return E.P.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.8) || null; },
+    near() { const n = near.call(this); if (n || this.car || this.fly || this.build || this.G.board) return n; const q = this.enigPerto(); return q ? q.porta ? this.p.enig ? n : { k: 'enig', q, b: 'Olhar', t: 'olhar a porta de pedra' } : { k: 'enig', q, b: 'Ler', t: 'ler a pedra' } : n; },
+    use(...a) { const n = mode === 'zplay' && this.near(); if (!n || n.k !== 'enig') return use.apply(this, a); if (n.q.porta && this.t < this.enB) return toast(`A porta está travada: ${Math.ceil(this.enB - this.t)} s`, 0, 'bad'); this.enP = n.q; if (!n.q.porta) this.p.enl |= 1 << n.q.i; this.abreB('est'); },
+    pintaB() {
+      const q = this.enP; if (!q) return pintaB.call(this); const E = $('zbanc'); if (!q.porta) { $('zbant').textContent = 'Pedra antiga'; E.innerHTML = `<div class="enig"><p>${q.t}</p><small>A resposta é um algarismo só. Anote.</small></div>`; return; }
+      $('zbant').textContent = 'Porta de pedra'; E.innerHTML = `<div class="enig"><p>Quatro pedras guardam quatro números. Uma onde se morou, uma onde se cozinhou, uma onde se caiu e uma onde se montou guarda.</p><p>Escreva os números na ordem em que o sol acorda as pedras.</p><div class="eng">${this.enD.map((v, i) => `<div><button data-e="${i}" data-v="1" aria-label="Aumentar">+</button><b>${v}</b><button data-e="${i}" data-v="9" aria-label="Diminuir">-</button></div>`).join('')}</div><button data-e="ok" class="go">Empurrar a porta</button><small>Se errar, a porta trava e o barulho chama zumbis. Pedras lidas: ${[0, 1, 2, 3].filter(i => this.p.enl >> i & 1).length} de 4</small></div>`;
+    },
+    fechaB() { fechaB.call(this); this.enP = null; },
+    enigTenta() {
+      const E = this.enigO(), p = this.p, ok = this.enD.join('') === E.c; this.fechaB(); if (!ok) { this.enB = this.t + 30; shake = Math.max(shake, 0.6); Snd.play('boom', 0.5); toast('Número errado. A porta travou', 0, 'bad'); if (!this.guest) { const l = this.left; for (let i = 0; i < 6; i++) { const a = i * 1.05; this.spawn('run', E.D.x + Math.sin(a) * 22, E.D.z + Math.cos(a) * 22); } this.left = l; } return; }
+      p.enig = 1; p.max += 25; p.hp = p.max; for (const k of ['R', 'N', 'B', 'G']) p.pc[k] = (p.pc[k] || 0) + 3; const u = ARM40.saojoao; this.spill({ k: 'gun', id: u.b, a: 60, m: { rar: 3, uni: 'saojoao', pg: 1 } }, p.x, p.y + 1.3, p.z); this.spill(this.pack(AMT[u.b], 5), p.x, p.y + 1.3, p.z); const e = $('zfeito'); e.children[0].textContent = 'Desafio secreto resolvido'; e.children[1].textContent = 'A porta de pedra'; e.children[2].textContent = `${u.n}, +25 de vida máxima e 12 peças raras`; e.hidden = false; this.ft = 5; this.gxp(400); this.score += 15000; Snd.play('missao'); this.keep();
+    },
+    xstep(dt) { xstep.call(this, dt); if (this.demo || this.x1 || this.net && this.riv || !(dt > 0)) return; const E = this.enigO(), p = this.p; if (!E) return; for (const [x, z, r] of [...E.P.map(q => [q.x, q.z, 0.8]), [E.D.x, E.D.z, 1.9]]) { const a = p.x - x, b = p.z - z, l = Math.hypot(a, b); if (l < r && l > 0.01 && p.y < this.g(x, z) + 4 && !this.car) { p.x = x + a / l * r; p.z = z + b / l * r; } } if (!this.enA && !p.enig && Math.hypot(E.D.x - p.x, E.D.z - p.z) < 35) { this.enA = 1; toast('Tem uma porta de pedra estranha por perto', 0, 'big'); } },
+    xdraw(o, put, F) { xdraw.call(this, o, put, F); if (this.demo || this.x1 || this.net && this.riv) return; const E = this.enigO(), p = this.p; if (!E) return; o.scale.setScalar(1); for (const q of [...E.P, E.D]) { if (Math.hypot(q.x - p.x, q.z - p.z) > 240) continue; o.position.set(q.x, this.g(q.x, q.z) - 0.1, q.z); o.rotation.set(0, Math.atan2(-q.x, -q.z), 0, 'XYZ'); put(q === E.D ? this.misc.portaE : this.misc.estela, q === E.D ? 'portaE' : 'estela'); } o.rotation.set(0, 0, 0, 'XYZ'); },
+    xbind() {
+      xbind.call(this); const s = document.createElement('style'); s.textContent = '.enig{display:grid;gap:14px;font-size:20px;line-height:1.4;max-width:60ch}.enig p{margin:0;font-weight:600}.enig small{font-size:16px}.eng{display:flex;gap:12px}.eng>div{display:grid;gap:6px;justify-items:center}.eng b{font-size:44px;line-height:1;min-width:1.4ch;text-align:center;font-variant-numeric:tabular-nums}#zbanc .eng button{width:64px;height:48px;border:0;border-radius:10px;background:#eadfc8;color:#2a2016;font-size:26px;font-weight:700}#zbanc .enig .go{justify-self:start;padding:12px 22px}'; document.head.append(s);
+      $('zbanc').addEventListener('click', e => { if (!this.enP) return; e.stopImmediatePropagation(); const b = e.target.closest('button'); if (!b) return; if (b.dataset.e === 'ok') return this.enigTenta(); const i = +b.dataset.e; this.enD[i] = (this.enD[i] + +b.dataset.v) % 10; Snd.play('ui'); this.pintaB(); }, true);
+    },
+  });
+}

@@ -21,16 +21,16 @@
     frame(dt) { if (this.trava > 0 && !this.net && !calm) { this.trava -= dt; dt *= 0.22; } return frame.call(this, dt); }, // o golpe "pega" por um instante
 
     // ---------- zumbi distraído ----------
-    acalma(q) { if (q.cal) return q; q.cal = 1; q.sus = 0; q.casa = [q.x, q.z]; q.sp0 = q.sp; q.alv = { x: q.x, y: q.y, z: q.z, vx: 0, vz: 0, hp: 1 }; this.passeia(q); return q; },
-    passeia(q) { for (let i = 0; i < 8; i++) { const a = Math.random() * 6.283, r = 8 + Math.random() * 9, x = q.casa[0] + Math.sin(a) * r, z = q.casa[1] + Math.cos(a) * r; if (Terrain.h(-z, x) < 0.2 || perto(q, x, z) < 5) continue; q.alv.x = x; q.alv.z = z; break; } q.para = Math.random() < 0.5 ? 1.5 + Math.random() * 4 : 0; },
+    acalma(q) { if (q.cal) return q; q.cal = 1; q.sus = 0; q.casa = [q.x, q.z]; q.sp0 = q.sp; q.rumo = { x: q.x, y: q.y, z: q.z, vx: 0, vz: 0, hp: 1 }; this.passeia(q); return q; },
+    passeia(q) { for (let i = 0; i < 8; i++) { const a = Math.random() * 6.283, r = 8 + Math.random() * 9, x = q.casa[0] + Math.sin(a) * r, z = q.casa[1] + Math.cos(a) * r; if (Terrain.h(-z, x) < 0.2 || perto(q, x, z) < 5) continue; q.rumo.x = x; q.rumo.z = z; break; } q.para = Math.random() < 0.5 ? 1.5 + Math.random() * 4 : 0; },
     nota(q, quieto) { if (!q.cal) return; q.cal = 0; q.sus = 0; q.ach = 1.1; q.sp = q.sp0; q.cd = 0.35; if (!quieto) this.voz(q, 'bravo'); for (const o of this.zs) if (o.cal && !o.dead && perto(o, q.x, q.z) < 11) o.sus = Math.max(o.sus, 0.75); },
-    barulho(x, z, r) { for (const q of this.zs) if (q.cal && !q.dead) { const l = perto(q, x, z); if (l < r * 0.45) this.nota(q); else if (l < r) { q.sus = Math.max(q.sus, 0.62); q.alv.x = x; q.alv.z = z; q.para = 0; } } },
-    foe(q) { return q.cal ? q.alv : foe.call(this, q); },
+    barulho(x, z, r) { for (const q of this.zs) if (q.cal && !q.dead) { const l = perto(q, x, z); if (l < r * 0.45) this.nota(q); else if (l < r) { q.sus = Math.max(q.sus, 0.62); q.rumo.x = x; q.rumo.z = z; q.para = 0; } } },
+    foe(q) { return q.cal ? q.rumo : foe.call(this, q); },
     vigia(q, dt) {
       const P = foe.call(this, q), eu = P === this.p, dx = P.x - q.x, dz = P.z - q.z, d = Math.hypot(dx, dz) || 1, carro = eu ? this.car : P.car, baixo = eu ? this.p.duck > 0.5 : false, v = Math.hypot(P.vx || 0, P.vz || 0); if (d > 135 && !q.hm) { q.fora = 1; return; }
       const R = (baixo ? 12 : 25) * (1 - 0.3 * U.uNight.value) * (carro ? 1.6 : 1), H = carro ? 32 : v > 8.6 ? 15 : v > 1.5 ? (baixo ? 2.2 : 7) : 1.2, c = (dx * Math.sin(q.yaw) + dz * Math.cos(q.yaw)) / d; let r = 0;
       if (d < R && c > 0.35 && !this.hblock(q, P) && !this.blocked(q.x, q.z, P.x, P.z, q.y)) r = 0.3 + (1 - d / R) * 1.7; if (d < H) r = Math.max(r, 0.2 + (1 - d / H) * 1.1); q.sus = clamp(q.sus + (r ? r : -0.16) * dt, 0, 1); if (q.sus >= 1) return this.nota(q);
-      if (r && q.sus > 0.45) { q.alv.x = P.x; q.alv.z = P.z; q.para = 0; } if (q.para > 0) q.para -= dt; q.sp = q.para > 0 ? 0.02 : q.sp0 * (q.sus > 0.45 ? 0.6 : 0.32); if (perto(q, q.alv.x, q.alv.z) < 3.4) this.passeia(q); q.cd = 1; q.atk = 0;
+      if (r && q.sus > 0.45) { q.rumo.x = P.x; q.rumo.z = P.z; q.para = 0; } if (q.para > 0) q.para -= dt; q.sp = q.para > 0 ? 0.02 : q.sp0 * (q.sus > 0.45 ? 0.6 : 0.32); if (perto(q, q.rumo.x, q.rumo.z) < 3.4) this.passeia(q); q.cd = 1; q.atk = 0;
     },
     horde(dt) { if (!this.guest && !this.demo && dt) { let f = 0; for (const q of this.zs) { if (q.ach > 0) q.ach -= dt; if (!q.cal || q.dead) continue; if (q.rise <= 0) this.vigia(q, dt); f |= q.fora; } if (f) this.zs = this.zs.filter(q => !q.fora); } return horde.call(this, dt); },
     // de dia o mundo tem gente morta andando por aí, sem caçar você

@@ -41,7 +41,7 @@ Object.assign(Z, {
   },
   place() {
     const p = this.p, [n, kd, c, mt = 0] = PLANS[this.plan]; p.cd = 0.24; if (p.wood < c || p.metal < mt) { toast(`Falta ${p.wood < c ? 'madeira' : 'sucata'} para ${n.toLowerCase()}`, 0, 'bad'); p.cd = 0.8; return; }
-    const g = this.ghosts().filter(q => !this.builds.some(b => b.k === q.k && Math.hypot(b.x - q.x, b.z - q.z) < 0.4 && Math.abs(b.y - q.y) < 0.4)); if (!g.length) return; if (this.builds.length + g.length > 150) { toast('Limite de construção', 0, 'bad'); p.cd = 0.8; return; }
+    const g = this.ghosts().filter(q => !this.builds.some(b => b.k === q.k && Math.hypot(b.x - q.x, b.z - q.z) < 0.4 && Math.abs(b.y - q.y) < 0.4)); if (!g.length) return; if (false) { toast('Limite de construção', 0, 'bad'); p.cd = 0.8; return; }
     p.wood -= c; p.metal -= mt; if (TRAP[kd] && kd !== 'bau' && !(MOVEIS[kd] && kd !== 'farpa')) this.ev('trap'); for (const q of g) { this.builds.push(q); for (let i = 0; i < 5; i++) puff(q.x + rnd(3), q.y + Math.random() * 2, q.z + rnd(3), rnd(3), 1, rnd(3), 0.6, 0.5); } Snd.play('build'); this.ev('build', g.length);
   },
   // chão do jogador: areia, pisos e rampas

@@ -27,7 +27,7 @@ const MONTE = { x: -20, d: 515, r: 118, h: 62 }; // morro da antena
 }
 const LOJA = [
   ['Munição da arma na mão', 20, Z => { const t = AMT[Z.G.id] || 'leve'; Z.p.am[t] = Math.min(Z.p.am[t] + AMMO[t][2] * 2, AMMO[t][1]); }], ['Kit de vida', 25, Z => Z.p.kits++], ['Granada', 20, Z => Z.p.nades++], ['Molotov', 20, Z => { Z.p.mol = (Z.p.mol || 0) + 1; }],
-  ['Acessório surpresa', 45, Z => { const p = Z.p, L = Object.keys(MODS); Z.spill({ k: 'mod', id: L[Math.random() * L.length | 0] }, p.x, p.y + 1.3, p.z); }], ['Arma misteriosa', 90, Z => { const p = Z.p, id = Z.rgun(); Z.spill({ k: 'gun', id, a: Z.mg(gunBy(id)), m: {} }, p.x, p.y + 1.3, p.z); Z.spill(Z.pack(AMT[id], 1.5), p.x, p.y + 1.3, p.z); }],
+  ['Acessório surpresa', 45, Z => { const p = Z.p, L = Object.keys(MODS); Z.spill({ k: 'mod', id: L[Math.random() * L.length | 0] }, p.x, p.y + 1.3, p.z); }], ['Peça surpresa', 45, Z => Z.daPc(Z.pcSorte(200))],
 ];
 {
   const xinit = Z.xinit, xreset = Z.xreset, xstep = Z.xstep, xdraw = Z.xdraw, xbind = Z.xbind, near = Z.near, use = Z.use, step = Z.step, start = Z.start, keep = Z.keep, drive = Z.drive, bite = Z.bite, hurt = Z.hurt, bullet = Z.bullet, frame = Z.frame, hud = Z.hud, parts0 = Z.parts, SEQ = ['', '', 'Dupla', 'Tripla', 'Quádrupla', 'Massacre', 'Imparável', 'Lenda do sertão'];
@@ -128,7 +128,7 @@ const LOJA = [
       hud.call(this); if (this.touch && this.ui.nb !== !!this.car) { this.ui.nb = !!this.car; $('zbr').textContent = this.car ? 'Nitro' : this.rtx; } const p = this.p, e = $('zlv'), k = this.car ? 'n' + (this.nit * 50 | 0) : p.lvl + ':' + (p.xp | 0); if (this.ui.lv === k) return; this.ui.lv = k; e.firstElementChild.textContent = this.car ? 'Nitro' + (this.touch ? '' : ', ' + kn('ShiftLeft')) : 'Nível ' + p.lvl; e.querySelector('.zb div').style.width = (this.car ? this.nit : p.xp / need(p.lvl)) * 100 + '%';
     },
     xbind() {
-      xbind.call(this); const tap = {}; addEventListener('keydown', e => { if (!this.on || this.demo || mode !== 'zplay' || e.repeat) return; if (e.code === 'KeyZ') this.gancho(); const D = { KeyA: [-1, 0], KeyD: [1, 0], KeyS: [0, -1] }[e.code]; if (D) { const t = performance.now(); if (t - (tap[e.code] || 0) < 270) { this.rola(...D); tap[e.code] = 0; } else tap[e.code] = t; } });
+      xbind.call(this); addEventListener('keydown', e => { if (!this.on || this.demo || mode !== 'zplay' || e.repeat) return; if (e.code === 'KeyZ') this.gancho(); });
       this.rtx = $('zbr').textContent; addEventListener('click', e => { if (e.target.id === 'zbr' && this.car) { e.stopPropagation(); this.keys.ShiftLeft = 1; setTimeout(() => this.keys.ShiftLeft = 0, 1500); } }, true); $('zbg').onclick = () => this.gancho(); $('zloja').onclick = e => { const q = e.target.closest('[data-i]'); if (q) this.compra(+q.dataset.i); };
     },
   });

@@ -8,7 +8,7 @@ vec4 cg(sampler2D t,vec2 u,vec2 dx,vec2 dy){vec4 a=texture2DGradEXT(t,u,dx,dy);r
 vec4 cg(sampler2D t,vec2 u,vec2 dx,vec2 dy){vec4 a=texture2DGradEXT(t,u,dx,dy),b=texture2DGradEXT(t,u*.29+.37,dx*.29,dy*.29);return vec4((a.xy-.5)*1.5+(b.xy-.5)*1.1,a.z*.65+b.z*.35,a.w*.62+b.w*.38);}
 #endif
 // preenche cor, relevo e brilho do chão; nd = quanto é areia pura (0 a 1)
-void chao(vec3 w,vec3 n0,vec3 vb,float dist,out vec3 al,out vec3 N,out float bri,out float nd,out float ao){
+void chao(vec3 w,vec3 n0,vec3 vb,float dist,out vec3 al,out vec3 N,out float bri,out float nd,out float ao,out float onda){ onda=0.;
   vec2 q=w.xz,dx=dFdx(q),dy=dFdy(q); float m0=noise(q*.021+7.),m1=noise(q*.083+3.),m2=noise(q*.42+11.),m3=noise(q*1.9);
   float eb=(m1*.45+m2*.35+m3*.2)-.5; vec3 W=smoothstep(.3,.7,vb+eb*1.1*smoothstep(0.,.25,vb)*smoothstep(1.,.75,vb));
   float rk=smoothstep(.83,.72,n0.y+eb*.14)*(1.-W.y),mar=(1.-smoothstep(.5,2.4,w.y+eb*1.4)); bri=0.; ao=1.; vec2 g=vec2(0.); al=vec3(0.); float tot=0.;
@@ -18,6 +18,12 @@ void chao(vec3 w,vec3 n0,vec3 vb,float dist,out vec3 al,out vec3 N,out float bri
     float te=smoothstep(.55,.66,m0*.55+m1*.35+m2*.1+a.z*.06)*smoothstep(.93,.985,n0.y)*(1.-mar);
     if(te>.01){vec4 t=cg(t_terra,q/4.6,dx/4.6,dy/4.6); float f=smoothstep(.25,.6,te+(t.z-a.z)*.55*te*(1.-te)*4.); c=mix(c,mix(vec3(.66,.475,.29),vec3(.55,.385,.23),m2)*(.42+1.15*t.w),f); k=mix(k,t.xy*1.15,f); h=mix(h,t.z,f);}
     float gv=smoothstep(.45,.9,mar+eb*.7)*smoothstep(.18,.55,w.y); if(gv>.01){vec4 t=cg(t_mato,q/2.1,dx/2.1,dy/2.1); float f=gv*smoothstep(.2,.55,t.z+eb*.4); c=mix(c,mix(vec3(.27,.27,.13),vec3(.4,.34,.19),m2)*(.72+.5*t.w),f*.85); k=mix(k,t.xy*.45,f);}
+#ifndef MINI
+    {float px=max(length(dx),length(dy)),li=D*(1.-te)*(1.-gv)*(1.-mar)*smoothstep(.9,.985,n0.y); vec2 wd=vec2(.86,.51);
+      float bw=noise(q*vec2(.11,.17)+3.)*9.+m2*2.6, f1=2.35,p1=dot(q,wd)*f1+bw, a1=li*smoothstep(.28,.52,m1*.6+m0*.4)*smoothstep(1.5,.35,px*f1);
+      float f2=15.,p2=dot(q,wd)*f2+bw*3.4+m3*1.8, a2=li*smoothstep(.2,.55,m1)*smoothstep(1.7,.4,px*f2);
+      float s1=sin(p1-.45*sin(p1)),s2=sin(p2-.4*sin(p2)); k-=wd*(cos(p1)*(1.-.45*cos(p1))*a1*.66+cos(p2)*a2*.36); onda=(s1*a1+s2*a2*.6)*.62; c*=1.+onda*.32; ao-=max(-onda,0.)*.3;}
+#endif
     al+=c*D; g+=k*D; ao-=D*(1.-smoothstep(.0,.35,h))*.25;
   }
   if(W.x>.01){ // floresta: capim batido, folha seca e terra

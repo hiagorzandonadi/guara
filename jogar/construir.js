@@ -42,7 +42,7 @@
     popS(b) { const q = this.bpop.find(q => q.b === b); if (!q) return 1; const t = q.t / 0.28; return 1 - (1 - t) ** 2 * 0.45 + Math.sin(t * 3.14) * 0.07; },
     // devolve o motivo quando não dá para colocar
     cant(G) {
-      const p = this.p, [, , w, m = 0] = PLANS[this.plan]; if (p.wood < w) return `Falta ${w - p.wood} de madeira. Bata nas árvores com a picareta (${kn('KeyF')})`; if (p.metal < m) return `Falta ${m - p.metal} de sucata. Quebre os carros velhos`; if (G.every(q => this.has(q))) return 'Já tem uma peça aqui'; if (G.length === 1 && !this.holds(G[0])) return 'Encoste no chão ou em outra peça'; if (this.builds.length + G.length > 150) return 'Limite de 150 peças'; return '';
+      const p = this.p, [, , w, m = 0] = PLANS[this.plan]; if (p.wood < w) return `Falta ${w - p.wood} de madeira. Bata nas árvores com a picareta (${kn('KeyF')})`; if (p.metal < m) return `Falta ${m - p.metal} de sucata. Quebre os carros velhos`; if (G.every(q => this.has(q))) return 'Já tem uma peça aqui'; if (G.length === 1 && !this.holds(G[0])) return 'Encoste no chão ou em outra peça'; return '';
     },
     place() {
       const p = this.p, G = this.ghosts(), no = this.cant(G); if (no) { if (this.clk > 0 || this.touch) Snd.play('swap'); this.bno = 0.5; p.cd = 0.3; return; } const n = this.builds.length; place.call(this); for (const b of this.builds.slice(n)) this.bpop.push({ b, t: 0 }); shake = Math.max(shake, 0.1); p.cd = 0.2;

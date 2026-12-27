@@ -20,11 +20,11 @@
     },
     caiAve(x, y, z, ry) { penas(x, y, z, 26); if (this.avesC.length > 5) this.avesC.shift(); this.avesC.push({ x, y, z, ry, rx: 0, rz: 0, vy: 1, vx: rnd(3), vz: rnd(3), t: 0, s: 1.7 }); const l = Math.hypot(x - this.p.x, z - this.p.z); if (l < 90) Snd.play('flip', clamp(1 - l / 90, 0.1, 1)); },
     // tiraram o guará de cima de mim: caio junto
-    derruba(n) { const b = this.fly, p = this.p; if (!b) return; this.fly = null; p.air = true; const s = Math.sin(p.yaw), c = Math.cos(p.yaw); this.caiAve(p.x - s, p.y + 3, p.z - c, p.yaw); this.RN.fx('W', R1(p.x - s), R1(p.y + 3), R1(p.z - c), R1(p.yaw), 0); this.aveM.push(60); toast(`${n || 'Alguém'} derrubou o seu guará`, 0, 'bad'); shake = 1; Snd.play('land'); },
+    caiNave(n) { const b = this.fly, p = this.p; if (!b) return; this.fly = null; p.air = true; const s = Math.sin(p.yaw), c = Math.cos(p.yaw); this.caiAve(p.x - s, p.y + 3, p.z - c, p.yaw); this.RN.fx('W', R1(p.x - s), R1(p.y + 3), R1(p.z - c), R1(p.yaw), 0); this.aveM.push(60); toast(`${n || 'Alguém'} derrubou o seu guará`, 0, 'bad'); shake = 1; Snd.play('land'); },
     // avisos novos da sala
     fxX(q, f) {
       const t = f[1], n = f.slice(2);
-      if (t === 'V') { if (n[0] === this.rd.slot && this.fly) { if (this.flyQ !== this.fly) { this.flyQ = this.fly; this.flyHp = VIDA; } this.flyHp -= clamp(num(n[1]), 0, 9000); penas(this.p.x, this.p.y + 3, this.p.z, 6); shake = Math.max(shake, 0.3); Snd.play('hit'); if (this.flyHp <= 0) this.derruba(q.nome); } return true; }
+      if (t === 'V') { if (n[0] === this.rd.slot && this.fly) { if (this.flyQ !== this.fly) { this.flyQ = this.fly; this.flyHp = VIDA; } this.flyHp -= clamp(num(n[1]), 0, 9000); penas(this.p.x, this.p.y + 3, this.p.z, 6); shake = Math.max(shake, 0.3); Snd.play('hit'); if (this.flyHp <= 0) this.caiNave(q.nome); } return true; }
       if (t === 'W') { const id = num(n[4]); if (id) { (this.rd.gx = this.rd.gx || new Map()).set(id, performance.now() / 1000 + 3); this.wild = this.wild.filter(b => b.id !== id); if (!this.guest) this.aveM.push(60); } this.caiAve(num(n[0]), num(n[1]), num(n[2]), num(n[3])); return true; }
       if (t === 'N') { if (this.ndF.length < 12) this.ndF.push({ x: num(n[0]), y: num(n[1]), z: num(n[2]), vx: clamp(num(n[3]), -80, 80), vy: clamp(num(n[4]), -80, 80), vz: clamp(num(n[5]), -80, 80), rk: n[6] ? 1 : 0, l: 3 }); return true; }
       if (t === 'e') this.ndF = this.ndF.filter(g => Math.hypot(g.x - num(n[0]), g.z - num(n[2])) > 9);

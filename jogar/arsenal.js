@@ -57,7 +57,7 @@ const RAR = ['Comum', 'Rara', 'Épica', 'Lendária'], RCOR = ['#fff6e4', '#5fd0f
     },
     spill(it, ...a) { if (it && it.k === 'gun' && it.id !== 'pistola' && !this.demo) { it.m = it.m || {}; if (it.m.rar === undefined) { const r = Math.random(), b = Math.min(this.wave * 0.012, 0.15); it.m.rar = r < 0.52 - b ? 0 : r < 0.82 - b ? 1 : r < 0.96 - b * 0.5 ? 2 : 3; if (it.m.rar > 1) toast(RAR[it.m.rar] + ': ' + gunBy(it.id).n, 0, 'big'); } } spill.call(this, it, ...a); },
     rgun(k) {
-      const w = this.wave, has = id => this.slots.some(s => s && s.g && s.g.id === id), L = k ? [['revolver', 0.13], ['besta', 0.11], ['carabina', w > 1 ? 0.13 : 0]] : [['chamas', 0.2], ['carabina', 0.15], ['giratoria', w > 3 ? 0.16 : 0.05]]; let r = Math.random(); for (const [id, v] of L) if ((r -= has(id) ? v * 0.2 : v) < 0) return id; return rgun.call(this, k);
+      const w = this.wave, has = id => this.slots.some(s => s && s.g && s.g.id === id), L = k ? [['revolver', 0.13], ['besta', 0.11], ['carabina', w > 1 ? 0.13 : 0]] : [['chamas', 0.2], ['carabina', 0.15], ['giratoria', 0]]; let r = Math.random(); for (const [id, v] of L) if ((r -= has(id) ? v * 0.2 : v) < 0) return id; return rgun.call(this, k);
     },
     openChest(o) {
       const n = this.opened; openChest.call(this, o); if (this.opened === n) return; const p = this.p, [x, z] = this.wor(o, -2.3, -1.85), l = Math.hypot(p.x - x, p.z - z) || 1, out = it => spill.call(this, it, x, o.y + 0.75, z, (p.x - x) / l * 2.6 + rnd(1.5), (p.z - z) / l * 2.6 + rnd(1.5));

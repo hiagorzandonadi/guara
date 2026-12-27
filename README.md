@@ -84,8 +84,4 @@ Depois abra `http://localhost:8000/jogar/`.
 
 ## Criadores
 
-<p align="center">
-  <img src="fotos/criadores.jpg" width="720" alt="Tela de abertura do jogo com Juan e Hiagor, criadores do Guará" />
-</p>
-
 <p align="center"><b>Juan</b> e <b><a href="https://github.com/hiagorzandonadi">Hiagor Zandonadi</a></b><br>Feito no Brasil</p>

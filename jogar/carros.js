@@ -65,7 +65,7 @@ const junta = L => { const g = merge(L.filter(p => p.g)), o = L.filter(p => !p.g
     // ---------- oficina ----------
     parts() {
       parts.call(this); const p = this.p; if (!this.fotoC) this.fotoC = CARROS.map((c, i) => { const g = malha(i, i % PAINT.length), L = [g]; const r = c.r.flatMap(([x, z, R]) => (x ? [x, -x] : [0]).map(X => { const q = LISO(this.misc.roda.geometry); q.scale(c.moto ? 0.16 : 0.3, R, R); q.translate(X, R, z); return q; })); FOTO.z = 1.32; try { return FOTO.tirar([...L, ...r].map(g => ({ g, m: M.obj })), 200, 110, 0.75); } catch (e) { return gunIcon(g, 200, 110); } finally { FOTO.z = 1; } });
-      $('zcarros').innerHTML = CARROS.map((c, i) => `<button data-c="${i}" ${p.wood < c.w || p.metal < c.m ? 'disabled' : ''}><img alt="" src="${this.fotoC[i]}"><strong>${c.n}</strong><span>${c.t}</span><em>${c.w} madeira, ${c.m} sucata</em></button>`).join('');
+      $('zcarros').innerHTML = CARROS.map((c, i) => c.esc ? '' : `<button data-c="${i}" ${p.wood < c.w || p.metal < c.m ? 'disabled' : ''}><img alt="" src="${this.fotoC[i]}"><strong>${c.n}</strong><span>${c.t}</span><em>${c.w} madeira, ${c.m} sucata</em></button>`).join('');
     },
     montaCarro(i) {
       const M = CARROS[i], p = this.p; if (!M || p.wood < M.w || p.metal < M.m) return; p.wood -= M.w; p.metal -= M.m; let x = p.x, z = p.z; for (const d of [5, -5, 7, -7, 9]) { x = p.x - Math.sin(p.yaw + (d < 0 ? 2 : 0)) * Math.abs(d); z = p.z - Math.cos(p.yaw + (d < 0 ? 2 : 0)) * Math.abs(d); if (!this.obs.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 1.8) && !this.bx.some(b => Math.hypot(b.x - x, b.z - z) < 10) && !this.garages.some(g => Math.hypot(g.x - x, -g.d - z) < 4.5)) break; }

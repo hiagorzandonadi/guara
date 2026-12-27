@@ -23,7 +23,7 @@ const CAPA = { ver: 0, gir: 0, z: 0, fx: 0, sub: '' };
       const [fx, fz] = em(4.7, 1.75); o.position.set(fx, this.g(fx, fz), fz); o.rotation.set(0, 0, 0); o.scale.setScalar(1); put(this.misc.fogu, 'fogu');
       // câmera: respira devagar no menu; no estúdio chega perto e enquadra o rosto quando a aba é de cabeça
       const cab = EU.focoCabeca(), [c0x, c0z] = em(ed ? cab ? 2.35 : 0.35 : Math.sin(t * 0.11) * 0.22, ed ? 0.55 : Math.sin(t * 0.07) * 0.35), h = ed ? cab ? 1.68 : 1.15 : 1.5 + Math.sin(t * 0.09) * 0.06, w = ed ? cab ? 0.36 : 0.95 : 0.15, [mx, mz] = em(3.5, ed ? 0.55 + (por ? 0 : w) : por ? 0.55 : 0.62);
-      ol.set(c0x, gy + h, c0z); mi.set(mx, gy + (ed ? cab ? 1.62 - (por ? 0.18 : 0) : por ? 0.45 : 0.92 : por ? 0.7 : 1.28), mz); const k = novo ? 1 : 1 - Math.exp(-5 * dt); novo = false; olho.lerp(ol, k); mira.lerp(mi, k); cam.position.copy(olho); cam.up.set(0, 1, 0); cam.lookAt(mira); cam.fov = por ? 62 : 44; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const p = this.p; p.x = olho.x; p.z = olho.z; p.y = this.g(p.x, p.z);
+      ol.set(c0x, gy + h, c0z); mi.set(mx, gy + (ed ? cab ? 1.62 - (por ? 0.18 : 0) : por ? 0.45 : 0.92 : por ? 1.04 : 1.1), mz); const k = novo ? 1 : 1 - Math.exp(-5 * dt); novo = false; olho.lerp(ol, k); mira.lerp(mi, k); cam.position.copy(olho); cam.up.set(0, 1, 0); cam.lookAt(mira); cam.fov = por ? 62 : 44; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const p = this.p; p.x = olho.x; p.z = olho.z; p.y = this.g(p.x, p.z);
     },
   });
   ATOR.GENTEV.capaJ = () => EU.roupa(EU.PRONTO.Juan); ATOR.GENTEV.capaH = () => EU.roupa(EU.PRONTO.Hiagor);

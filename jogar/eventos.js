@@ -25,7 +25,7 @@
     { id: 'horda', w: 2, m: at => ({ t: 'Horda passando', pr: { pint: 1, m: 60 }, fal: 'A horda foi embora', s: [{ k: 'passa', o: 'Derrube a fila de zumbis', at: [at], in: [['zeca', 'Atenção: fila de zumbi passando. Parece banco em dia de pagamento. Dá para deixar ir, ou dá para fazer a festa.']] }] }) },
     { id: 'raro', w: 2, m: at => ({ t: 'O cervo dourado', pr: { uni: 'sogra', carne: 6 }, fal: 'O cervo dourado sumiu', s: [{ k: 'raro', o: 'Cace o cervo dourado', at: [at], in: [['cida', 'Meu filho, viram um cervo dourado aqui perto. Dizem que ele engoliu um arsenal. Dizem muita coisa.']] }] }) },
   ];
-  const LOJA = [['Kit de vida', 25, Z => { Z.p.kits++; }], ['Munição de tudo', 35, Z => { Z.hpremio({ am: 2 }); }], ['3 granadas', 30, Z => { Z.hpremio({ nade: 3 }); }], ['Pintura de arma', 120, Z => { Z.hpremio({ pint: 1 }); }], ['Arma única', 260, Z => { const L = ['encrenca', 'sogra', 'caloteira']; Z.hunica(L[Z.wave % 3]); }]];
+  const LOJA = [['Kit de vida', 25, Z => { Z.p.kits++; }], ['Munição de tudo', 35, Z => { Z.hpremio({ am: 2 }); }], ['3 granadas', 30, Z => { Z.hpremio({ nade: 3 }); }], ['Pintura de arma', 120, Z => { Z.hpremio({ pint: 1 }); }], ['Peça rara', 160, Z => Z.daPc(Math.random() < 0.3 ? 'N' : 'B')]];
 
   Object.assign(Z, {
     xinit(im) {

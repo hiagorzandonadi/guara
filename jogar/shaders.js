@@ -34,12 +34,12 @@ void main(){vs=sh;vb=bi;n=normal;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;g
 varying vec3 wp,n,vb; varying float vs;
 void main(){
   vec3 V=wp-cameraPosition; float dist=length(V); V/=dist;
-  vec3 alb,N,n1=normalize(n); float bri,nd,ao; chao(wp,n1,vb,dist,alb,N,bri,nd,ao); float wild=1.-nd;
+  vec3 alb,N,n1=normalize(n); float bri,nd,ao,on2; chao(wp,n1,vb,dist,alb,N,bri,nd,ao,on2); float wild=1.-nd;
   // areia molhada: escura e lisa na beira, e a marca da onda
   float on=.5+.5*sin(uT*.8+noise(wp.xz*.22)*7.),wet=1.-smoothstep(.02,.34+on*.12,wp.y-noise(wp.xz*.6)*.22); alb*=mix(vec3(1.),vec3(.62,.57,.52),wet); N=normalize(mix(N,n1,wet*.75));
   float so=shadN(wp,n1)*(uShO>.5?1.:1.-vs*.85)*cloudS(wp),lit=smoothstep(-.1,.42,dot(N,uSun))*so;
   float ch=uWet*(1.-vb.z)*.9; alb=min(alb*mix(1.,.72,ch),vec3(.96));
-  vec3 c=luz(alb,N,V,wp,so,ao,mix(mix(mix(.88,.62,vb.z),.55,clamp(bri*4.,0.,1.)*(1.-vb.z)),.4,max(ch,wet)*(1.-vb.x*.6)),0.,vb.z*.12,vec3(0.));
+  vec3 c=luz(alb,N,V,wp,so,ao,mix(mix(mix(.93+.05*on2,.62,vb.z),.55,clamp(bri*4.,0.,1.)*(1.-vb.z)),.4,max(ch,wet)*(1.-vb.x*.6)),0.,vb.z*.12,vec3(0.));
 #ifndef LEVE
   // grãos que brilham, mais na neve
   vec2 g=wp.xz*mix(48.,17.,vb.z); float h=hash(floor(g));

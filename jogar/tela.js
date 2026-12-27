@@ -30,12 +30,12 @@
     barHtml() {
       if (!this.telaPC) return O.barHtml.call(this);
       const p = this.p, cur = this.guns[p.w], fer = i => `<button id="tool-${i}" data-s="${i + 6}" class="${i ? 'tl' : 'pica'} ${cur && cur.g.id === TOOLS[i] ? 'on' : ''}" aria-label="${gunBy(TOOLS[i]).n}"><small>${kn(['KeyF', 'KeyV', 'KeyX'][i])}</small><img alt="" src="${ICON[TOOLS[i]]}"></button>`;
-      const com = p.assada > 0 ? ['assada', p.assada, 'Carne assada'] : p.coco > 0 ? ['coco', p.coco, 'Coco'] : ['crua', p.crua || 0, 'Carne crua'], it = (k, ic, n, nome) => `<div class="it${n ? '' : ' vaz'}" role="img" aria-label="${nome}: ${n}"><small>${kn(k)}</small><img alt="" src="${ICON[ic]}"><b>${n}</b></div>`;
+      const com = this.querAgua() ? ['agua', p.cant, 'Água'] : p.milho > 0 && !(p.assada > 0) ? ['milho', p.milho, 'Milho'] : p.assada > 0 ? ['assada', p.assada, 'Carne assada'] : p.coco > 0 ? ['coco', p.coco, 'Coco'] : ['crua', p.crua || 0, 'Carne crua'], it = (k, ic, n, nome) => `<div class="it${n ? '' : ' vaz'}" role="img" aria-label="${nome}: ${n}"><small>${kn(k)}</small><img alt="" src="${ICON[ic]}"><b>${n}</b></div>`;
       return fer(0) + this.slots.map((s, i) => `<button id="slot-${i}" data-s="${i}" class="arma ${s && s === cur ? 'on' : ''}${s ? ' q' + (s.m && s.m.rar || 0) : ' vaz'}" aria-label="${s ? nameOf(s) : 'Espaço vazio'}"><small>${i + 1}</small>${s ? `<img alt="" src="${iconOf(s)}">` : ''}</button>`).join('') + fer(1) + fer(2) + it('KeyH', 'kit', p.kits, 'Kit de vida') + it('KeyG', 'nade', p.nades, 'Granada') + it('KeyU', 'mol', p.mol || 0, 'Molotov') + it('KeyK', com[0], com[1], com[2]);
     },
     hud() {
       const p = this.p, pc = cabe(), H = $('zhud'); if (this.telaPC !== pc) { this.telaPC = pc; this.bv++; H.classList.toggle('pc', pc); kb = ''; }
-      if (pc) { const c = [p.kits, p.nades, p.mol, p.assada, p.coco, p.crua].join(); if (c !== cont) { cont = c; this.bv++; } }
+      if (pc) { const c = [p.kits, p.nades, p.mol, p.assada, p.coco, p.crua, p.milho, p.cant, this.querAgua()].join(); if (c !== cont) { cont = c; this.bv++; } }
       O.hud.call(this); if (!pc) return;
       const u = this.ui, hp = Math.max(Math.ceil(p.hp), 0), f = Math.round(p.fome === undefined ? 100 : p.fome), v = hp + '|' + p.max + '|' + f; H.classList.toggle('lado', !!this.build || !!u.ar);
       if (u.pcv !== v) { u.pcv = v; const V = $('zvida').children; V[0].querySelector('b').textContent = hp; V[0].querySelector('i').style.width = clamp(p.hp / p.max, 0, 1) * 100 + '%'; V[0].classList.toggle('mal', p.hp < p.max * 0.35); V[1].querySelector('b').textContent = f; V[1].querySelector('i').style.width = f + '%'; V[1].classList.toggle('mal', f < 30); }

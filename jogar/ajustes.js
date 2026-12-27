@@ -20,7 +20,7 @@
       { t: 'Gráficos', op: () => [['auto', 'Automático'], ['alto', 'Alto'], ['leve', 'Leve'], ['min', 'Mínimo'], ['super', 'Super leve']], le: () => save.graf || 'auto', poe: graf },
       { t: 'Resolução', d: 'Menos resolução, mais FPS.', fx: [50, 100, 5, '%'], le: () => save.res || 100, poe: v => { save.res = v; size(); store(); } },
       { t: 'Brilho', d: 'Suba se a noite estiver escura para você.', fx: [70, 220, 2, '%'], le: () => Math.round(GR.luz() * 100), poe: v => { save.brilho = v; vivo(); } },
-      liga('som', 'Sombras'), liga('mat', 'Mato'), liga('par', 'Poeira e fumaça'), liga('lon', 'Ver longe'),
+      liga('som', 'Sombras'), liga('mat', 'Mato'), liga('par', 'Poeira e fumaça'), liga('lon', 'Ver longe'), liga('cor', 'Cor de cinema', 'Sombra azulada e luz dourada.'), liga('mov', 'Borrão de movimento', 'Aparece no gráfico Alto, quando a câmera anda rápido.'),
     ],
     som: [
       { t: 'Volume do jogo', fx: [0, 100, 5, '%'], le: () => save.vol === undefined ? 100 : save.vol, poe: v => Snd.volume(v) },

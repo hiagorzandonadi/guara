@@ -11,7 +11,7 @@ PIECE.barri = () => { const p = [log([-1.5, 0.75, 0], [1.5, 0.75, 0], 0.1, WOOD[
 PIECE.spike = () => { const p = [part(Box(2.4, 0.1, 2.4), WOOD[1], { p: [0, 0.05, 0] })]; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) p.push(part(new THREE.ConeGeometry(0.06, 0.55 + (i + j) % 2 * 0.15, 8), '#aeb8c4', { p: [-0.95 + i * 0.475, 0.38, -0.95 + j * 0.475], r: [((i * 7 + j) % 3 - 1) * 0.12, 0, ((j * 5 + i) % 3 - 1) * 0.12] })); return merge(p); };
 PIECE.turret = () => { const p = []; for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; p.push(log([Math.sin(a) * 0.6, 0, Math.cos(a) * 0.6], [0, 1, 0], 0.045, K0)); } p.push(part(Box(0.42, 0.36, 0.62), '#56613f', { p: [0, 1.22, 0] }), part(Box(0.5, 0.42, 0.06), K0, { p: [0, 1.24, -0.32] }), part(Box(0.2, 0.26, 0.3), RU, { p: [0.32, 1.18, 0.05] }), glowPart(Sph(0.035, 8, 6), GLOW(2.4, 0.3, 0.15), { p: [0, 1.45, -0.2] })); for (const s of [1, -1]) p.push(part(Cyl(0.03, 0.03, 0.75, 10), K0, { p: [s * 0.1, 1.24, -0.65], r: [1.5708, 0, 0] })); return merge(p); };
 PIECE.mine = () => merge([part(Cyl(0.42, 0.5, 0.18, 18), '#56613f', { p: [0, 0.09, 0] }), part(Cyl(0.2, 0.24, 0.1, 14), K0, { p: [0, 0.2, 0] }), glowPart(Sph(0.06, 8, 6), GLOW(2.6, 0.25, 0.12), { p: [0, 0.27, 0] })]);
-PLANS.splice(4, 0, ['Barricada', 'barri', 6, 0], ['Espinhos', 'spike', 10, 4], ['Torreta', 'turret', 15, 14], ['Mina', 'mine', 3, 7]);
+PLANS.splice(4, 0, ['Barricada', 'barri', 6, 0], ['Espinhos', 'spike', 14, 8], ['Torreta', 'turret', 120, 110], ['Mina', 'mine', 6, 14]);
 Object.assign(BHP, { barri: 420, spike: 260, turret: 200, mine: 20 });
 const TRAP = { spike: 1, turret: 1, mine: 1 };
 
@@ -23,7 +23,7 @@ Models.garage = () => {
 };
 const PARTS = [['spk', 'Espinhos na frente', 'Atropela com o triplo do dano e não perde velocidade', 10, 10], ['turbo', 'Motor turbo', 'Acelera 45% mais', 10, 25], ['arm', 'Blindagem', 'Você leva um quarto do dano dentro do buggy', 20, 20], ['gun', 'Torreta no teto', 'Atira sozinha nos zumbis perto', 20, 40]];
 const PAINT = [['Vermelho', '#b8281c', '#d9a441'], ['Preto', '#1b1e22', '#c4d0dc'], ['Azul', '#1f5f8f', '#e8e2d4'], ['Mato', '#56613f', '#2c3322']];
-const KEEP = ['x', 'z', 'yaw', 'hp', 'max', 'dmg', 'rate', 'mag', 'ammo', 'rel', 'spd', 'pierce', 'boom', 'leech', 'nades', 'nwave', 'birds', 'head', 'kits', 'w', 'wood', 'metal'];
+const KEEP = ['x', 'z', 'yaw', 'hp', 'max', 'dmg', 'rate', 'mag', 'ammo', 'rel', 'spd', 'pierce', 'boom', 'leech', 'nades', 'nwave', 'birds', 'head', 'kits', 'w', 'wood', 'metal', 'pwn'];
 const ekey = e => e.t + Math.round(e.d) + ',' + Math.round(e.x);
 
 {
@@ -58,7 +58,7 @@ const ekey = e => e.t + Math.round(e.d) + ',' + Math.round(e.x);
       // de dia não aparece zumbi nenhum
       for (const r of this.rings) r.t += dt * 2.6; this.rings = this.rings.filter(r => r.t < 1); this.shotT -= dt; if (this.car && save.car.gun && this.shotT < 0 && this.sentry(this.car.x, this.car.y + 2.7, this.car.z, 30, p.dmg)) this.shotT = 0.22;
       if (this.guest) return; for (const b of [...this.builds]) {
-        if (b.k === 'bau' || (!TRAP[b.k] && b.k !== 'barri')) continue; b.t = (b.t || 0) - dt; if (b.t > 0) continue; if (b.k === 'turret') { const q = this.sentry(b.x, b.y + 1.24, b.z, 28, 24 + this.wave * 6); b.t = q ? 0.26 : 0.4; if (q) b.yaw = Math.atan2(b.x - q.x, b.z - q.z); continue; }
+        if (b.k === 'bau' || (!TRAP[b.k] && b.k !== 'barri')) continue; b.t = (b.t || 0) - dt; if (b.t > 0) continue; if (b.k === 'turret') { if (b.am === undefined) b.am = 40; if (b.am <= 0) { b.t = 1; if (!b.avs) { b.avs = 1; if (this.t > (this.avMun || 0)) { this.avMun = this.t + 12; toast('Torreta sem munição: chegue perto e abasteça', 0, 'bad'); } } continue; } const q = this.sentry(b.x, b.y + 1.24, b.z, 23, 15 + this.wave * 2.6); b.t = q ? 0.28 : 0.4; if (q && !(Math.random() < this.temPoder('torr') * 0.2)) b.am--; if (q && (b.qt = (b.qt || 0) + 1) > 16) { b.qt = 0; b.t = 4.5; for (let i = 0; i < 5; i++) puff(b.x + rnd(0.3), b.y + 1.5, b.z + rnd(0.3), rnd(0.4), 1.4, rnd(0.4), 0.35, 1.3, 6, -0.4, 0.5); } if (q) b.yaw = Math.atan2(b.x - q.x, b.z - q.z); continue; }
         for (const q of [...this.zs]) { if (q.dead || q.rise > 0.4 || Math.abs(q.y - b.y) > 2.5) continue; const l = Math.hypot(q.x - b.x, q.z - b.z); if (b.k === 'mine' && l < 1.6) { this.builds = this.builds.filter(e => e !== b); this.blast(b.x, b.y + 0.4, b.z, 7, 420 + this.wave * 30); break; } if (b.k !== 'mine' && l < 1.55 + q.s * 0.2) { b.t = 0.45; this.hurt(q, b.k === 'spike' ? 34 + this.wave * 7 : 9 + this.wave * 2, false, 0, 0, true); q.st = Math.max(q.st, 0.3); if (b.k === 'spike') this.chew(b, 4); } }
       }
     },

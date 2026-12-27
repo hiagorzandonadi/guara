@@ -3,7 +3,7 @@ Object.assign(KIND, {
   guara: { n: 'Guará maligno', hp: 26, sp: 9, dmg: 5, s: 1, pts: 140 }, duende: { n: 'Duende zumbi', hp: 48, sp: 5.6, dmg: 4, s: 0.62, pts: 90 }, noel: { n: 'Papai Noel Zumbi', hp: 1200, sp: 3.1, dmg: 22, s: 2.2, pts: 7000 },
 });
 const NOVO = { 2: 'cães zumbis e guarás malignos no céu', 3: 'cuspidores e brutamontes', 4: 'gritadores, inchados e bandos correndo', 5: 'blindados e o Gigante' }; // o que estreia em cada noite
-const REVOA = w => w > 1 && w % 5 !== 0 && (w % 4 === 2 || (w > 6 && w % 4 === 0)); // noites com guarás malignos
+const REVOA = w => w > 1 && w % 5 !== 0; // noites com guarás malignos
 
 // ---------- vozes: garganta distorcida, ar e grito, uma para cada tipo ----------
 // [altura da voz, boca (formantes), distorção, ar, tremor em Hz, volume]
@@ -74,7 +74,7 @@ Snd.voz = function (k, d, pan, pit, slow) {
     keep() { keep.call(this); if (this.demo || this.guest || this.p.hp <= 0 || !save.world) return; save.world.nw = this.noelw; store(); },
     xbind() {
       const s = document.createElement('style'); s.textContent = '#zsolta{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(340px,78vw);min-height:76px;padding:12px 18px 14px;border:3px solid #fff6e4;border-radius:18px;background:rgba(140,20,16,.9);color:#fff6e4;font:800 20px/1.2 Figtree,sans-serif;pointer-events:auto;touch-action:manipulation;z-index:6}#zsolta[hidden]{display:none}#zsolta i{display:block;height:12px;margin-top:9px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden}#zsolta i b{display:block;height:100%;width:0;background:#ffd23f}#zsolta:active{transform:translateX(-50%) scale(.96)}'; document.head.append(s);
-      const b = document.createElement('button'); b.id = 'zsolta'; b.hidden = true; b.append(document.createElement('span'), document.createElement('i')); b.lastChild.append(document.createElement('b')); $('zhud').append(b); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.forca(); }); for (const t of ['touchstart', 'touchend', 'pointerup', 'click']) b.addEventListener(t, e => e.stopPropagation()); xbind.call(this);
+      const b = document.createElement('button'); b.id = 'zsolta'; b.hidden = true; b.append(document.createElement('span'), document.createElement('i')); b.lastChild.append(document.createElement('b')); $('zhud').append(b); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.soltaAg(); }); for (const t of ['touchstart', 'touchend', 'pointerup', 'click']) b.addEventListener(t, e => e.stopPropagation()); xbind.call(this);
     },
 
     // ---------- que chão é este: 0 areia, 1 asfalto, 2 neve, 3 água, 4 mato, 5 madeira ----------
@@ -110,11 +110,11 @@ Snd.voz = function (k, d, pan, pit, slow) {
       if (this.agar) return null; const n = near.call(this), p = this.p; if (n && n.k !== 'nowolf' || this.demo || this.car || this.fly || this.climb) return n; if (this.t > this.empt + 0.85 && this.perto1()) return { k: 'emp', b: 'Empurrar', t: 'empurrar o zumbi' };
       for (const a of this.natal) if (a.g && Math.hypot(a.gx - p.x, a.gz - p.z) < 2 && !this.mem.open.has(a.k)) return { k: 'pres', b: 'Abrir', t: 'abrir o presente', a }; return n;
     },
-    use(...a) { if (this.agar) return this.forca(); const n = this.near(); if (n && n.k === 'emp') return this.empurra(); if (n && n.k === 'pres') return this.presente(n.a); return use.apply(this, a); },
+    use(...a) { if (this.agar) return this.soltaAg(); const n = this.near(); if (n && n.k === 'emp') return this.empurra(); if (n && n.k === 'pres') return this.presente(n.a); return use.apply(this, a); },
     tombaP(q) {
       const p = this.p; if (this.agar || !q) return; this.toggle(false); this.agar = { q, t: 0, f: 0.12, d: 0.7, x: p.x, z: p.z, yaw: p.yaw, to: Math.atan2(p.x - q.x, p.z - q.z) }; this.colado = 0; p.slide = 0; p.relT = 0; this.fire = this.aim = false; this.clk = 0; Snd.play('queda'); this.voz(q, 'bravo'); shake = Math.max(shake, 0.9); $('zsolta').firstChild.textContent = this.touch ? 'Toque aqui sem parar para empurrar' : 'Aperte ' + kn('KeyE') + ' várias vezes para empurrar'; $('zsolta').hidden = false;
     },
-    forca() { const A = this.agar; if (!A || mode !== 'zplay') return; A.f += Math.max(0.135 - this.wave * 0.002, 0.095); A.e = 1; shake = Math.max(shake, 0.2); Snd.play('passo', 0); if (A.f >= 1) this.levanta1(true); },
+    soltaAg() { const A = this.agar; if (!A || mode !== 'zplay') return; A.f += Math.max(0.135 - this.wave * 0.002, 0.095); A.e = 1; shake = Math.max(shake, 0.2); Snd.play('passo', 0); if (A.f >= 1) this.levanta1(true); },
     levanta1(chuta) {
       const A = this.agar, p = this.p; if (!A) return; this.agar = null; this.agcd = 13; this.imu = this.t + 1.4; $('zsolta').hidden = true; const s = -Math.sin(p.yaw), c = -Math.cos(p.yaw), q = A.q; if (!q.dead) { q.x = p.x + s * 1.3; q.z = p.z + c * 1.3; q.atk = 0; } if (!chuta) return; this.chut = this.t; Snd.play('chute'); shake = Math.max(shake, 0.6); if (!q.dead) this.hurt(q, 30 + this.wave * 6, false, s * 12.5, c * 12.5);
       for (const o of [...this.zs]) if (o !== q && !o.dead && !ave(o) && Math.hypot(o.x - p.x, o.z - p.z) < 2.6) { const a = o.x - p.x, b = o.z - p.z, l = Math.hypot(a, b) || 1; this.hurt(o, 4, false, a / l * 12.5, b / l * 12.5); }
@@ -145,9 +145,9 @@ Snd.voz = function (k, d, pan, pit, slow) {
     spawn(k, x, z) { const r = spawn.call(this, k, x, z), w = this.wave, q = this.zs[this.zs.length - 1]; if (!this.demo && !k && q) { const m = w === 1 ? 0.88 : w > 10 ? 1 + Math.min((w - 10) * 0.05, 1.5) : 1; q.hp *= m; if (q.mx) q.mx *= m; } return r; },
     novoZ(k, x, z) { this.spawn(k, x, z); const q = this.zs.slice().reverse().find(q => q.k === k); q.x = x; q.z = z; q.y = this.g(x, z); q.mx = q.hp; return q; },
     waves(dt) {
-      const era = this.prep; waves.call(this, dt); if (this.demo || this.guest) return; const w = this.wave, p = this.p; if (this.prep) { this.rev = null; return; } if (era && REVOA(w)) this.rev = { n: Math.min(3 + (w >> 1), 10), t: 9 };
+      const era = this.prep; waves.call(this, dt); if (this.demo || this.guest) return; const w = this.wave, p = this.p; if (this.prep) { this.rev = null; return; } if (era && REVOA(w)) this.rev = { n: Math.min(4 + w, 18), t: 9 };
       if (w > 3 && this.bandow !== w && this.total && this.left > 0 && this.left <= this.total * 0.5) { this.bandow = w; const a = Math.random() * 6.283, P = this.alvoN(), n = Math.min(2 + (w >> 1), 9); for (let i = 0; i < n; i++) { const q = this.novoZ(w > 8 && i % 4 === 3 ? 'brute' : 'run', P.x + Math.sin(a) * 38 + rnd(5), P.z + Math.cos(a) * 38 + rnd(5)); q.rage = 5; } toast('Um bando vem correndo!', 0, 'bad'); Snd.play('horn'); }
-      const R = this.rev; if (!R) return; if (!this.left && !this.zs.some(q => !q.dead)) { this.rev = null; return; } R.t -= dt; if (R.t > 0 || R.n <= 0 || this.zs.filter(q => ave(q) && !q.dead).length > 3) return; R.t = 13; const P = this.alvoN(), a = Math.random() * 6.283, n = Math.min(R.n, 3); R.n -= n; for (let i = 0; i < n; i++) { const q = this.novoZ('guara', P.x + Math.sin(a) * 34 + rnd(6), P.z + Math.cos(a) * 34 + rnd(6)); q.hp = q.mx = Math.min(q.hp, 60); q.rise = 0; q.y = this.g(q.x, q.z) + 13; q.md = 'r'; q.a = a + i; q.t1 = 3 + i * 1.7; q.vida = 45; }
+      const R = this.rev; if (!R) return; if (!this.left && !this.zs.some(q => !q.dead)) { this.rev = null; return; } R.t -= dt; if (R.t > 0 || R.n <= 0 || this.zs.filter(q => ave(q) && !q.dead).length > 4) return; R.t = 11; const P = this.alvoN(), a = Math.random() * 6.283, n = Math.min(R.n, 3); R.n -= n; for (let i = 0; i < n; i++) { const q = this.novoZ('guara', P.x + Math.sin(a) * 34 + rnd(6), P.z + Math.cos(a) * 34 + rnd(6)); q.hp = q.mx = Math.min(q.hp, 60); q.rise = 0; q.y = this.g(q.x, q.z) + 13; q.md = 'r'; q.a = a + i; q.t1 = 3 + i * 1.7; q.vida = 45; }
     },
     alvoN() { const A = this.net && this.alguem ? [...this.alguem()] : []; if (mode !== 'zdown' && mode !== 'zover') A.push(this.p); return A[Math.random() * A.length | 0] || this.p; },
     voaG(q, dt) {

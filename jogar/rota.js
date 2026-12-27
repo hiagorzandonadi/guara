@@ -1,7 +1,7 @@
 // Para onde ir: minimapa limpo, faixa com o próximo passo e um rastro claro e fraco no chão.
 {
   const O = { hud: Z.hud, xbind: Z.xbind, xinit: Z.xinit, xdraw: Z.xdraw, xreset: Z.xreset }, S = 200, N = 72, LADO_T = 330, LAR = '#ff9d2e';
-  let cv, faixa, ti = null, novo = null, lin = 0, tx = 1e9, tz = 1e9, nx = 0, nz = 0, vez = 0, ch = '', zoom = 72;
+  let cv, faixa, ti = null, novo = null, lin = 0, tx = 1e9, tz = 1e9, nx = 0, nz = 0, vez = 0, ch = '', zoom = 72, esc = 1, casa = null, NN = [0, 0, 0, 0]; const H0 = S / 2;
   // o chão visto de cima é pintado aos poucos, sem travar o quadro
   const chao = p => {
     if (!novo) { if (Math.hypot(p.x - tx, p.z - tz) < 26) return; novo = document.createElement('canvas'); novo.width = novo.height = N; novo.I = novo.getContext('2d').createImageData(N, N); novo.a = []; lin = 0; nx = p.x; nz = p.z; }
@@ -17,14 +17,14 @@
     mhtml() { return this.naCamp() ? '' : mhtml.call(this); },
     // o próximo passo: missão escolhida no mapa ou a da campanha
     guiaT() {
-      const T = this.rt, P = this.prox && this.prox(), o = $('zobj'), s = this.passo && this.passo(); if (T && T.t !== 'hist') return { x: T.x, z: T.z, t: T.d || T.n, c: T.n, l: this.rl ? this.rdist() : T.l, r: T.r, cor: T.t === 'mark' ? '#5fe0ff' : T.t === 'ord' ? '#ffd23f' : '#c99aff' };
+      const T = this.rt, P = this.prox && this.prox(), o = $('zobj'), s = this.passo && this.passo(); if (this.auV && this.auO && this.aulaP()) return Object.assign({}, this.auO, this.auO.x === undefined ? {} : { l: Math.hypot(this.auO.x - this.p.x, this.auO.z - this.p.z) }); if (T && T.t !== 'hist') return { x: T.x, z: T.z, t: T.d || T.n, c: T.n, l: this.rl ? this.rdist() : T.l, r: T.r, cor: T.t === 'mark' ? '#5fe0ff' : T.t === 'ord' ? '#ffd23f' : '#c99aff' };
       if (P) return { x: P.x, z: P.z, t: P.faz, c: this.naCamp() ? `Missão ${this.hist.m + 1} de ${CAMP.length}: ${P.nome}` : P.nome, l: T && this.rl ? this.rdist() : P.d, r: 6, cor: LAR }; if (T) return { x: T.x, z: T.z, t: s && o.children[2].textContent || T.d, c: T.n, l: this.rl ? this.rdist() : T.l, r: T.r, cor: LAR }; return s ? { t: o.children[2].textContent || s.o, c: this.mis().t, cor: LAR } : null;
     },
     hud() {
-      O.hud.call(this); const G = this.demo ? null : this.guiaT(), p = this.p; faixa.hidden = !G || !!this.build; if (this.demo) return;
+      O.hud.call(this); const G = this.demo ? null : this.guiaT(), p = this.p; faixa.hidden = !G || !!this.build && !(this.auV && this.aulaP()) || !!this.auV && !$('zaula').hidden; if (this.demo) return;
       if (G) { const la = G.x === undefined || G.l < Math.min(G.r || 6, 8), d = la ? G.x === undefined ? '' : 'É aqui' : G.l < 1000 ? Math.round(G.l) + ' m' : (G.l / 1000).toFixed(1).replace('.', ',') + ' km', k = G.t + '|' + G.c + '|' + d + G.cor; if (ch !== k) { ch = k; const e = faixa.children[1].children; e[0].textContent = G.c; e[1].textContent = G.t; e[2].textContent = d; faixa.style.setProperty('--k', G.cor); faixa.classList.toggle('la', la); }
-        if (!la) { const q = this.rl && this.rl[0] || [G.x, G.z], a = Math.atan2(q[0] - p.x, p.z - q[1]) + p.yaw; faixa.children[0].firstChild.style.transform = `rotate(${a.toFixed(2)}rad)`; } }
-      if (vez++ % 2 === 0) this.mini(G);
+        if (!la) { const q = !this.auV && this.rl && this.rl[0] || [G.x, G.z], a = Math.atan2(q[0] - p.x, p.z - q[1]) + p.yaw; faixa.children[0].firstChild.style.transform = `rotate(${a.toFixed(2)}rad)`; } }
+      if (vez % 60 === 0) { esc = clamp(200 / (cv.clientWidth || 200), 1, 1.75); const B = this.builds, n = B.length; casa = n > 3 ? { x: B.reduce((s, b) => s + b.x, 0) / n, z: B.reduce((s, b) => s + b.z, 0) / n } : null; } if (vez++ % 2 === 0) this.mini(G);
     },
     mini(G) {
       const cedo = this.naCamp() && this.hist.m < 4; // no primeiro capítulo, um alvo só no mapa
@@ -33,15 +33,31 @@
       if (Terrain.bw(-p.z, p.x)[1] > 0.3) { x.strokeStyle = '#565a60'; x.lineWidth = 9; x.beginPath(); const R = zoom * 1.4; for (let i = Math.floor((p.x - R) / 60); i <= Math.ceil((p.x + R) / 60); i++) for (let j = Math.floor((-p.z - R) / 60); j <= Math.ceil((-p.z + R) / 60); j++) { const X = i * 60, D = j * 60; if (Terrain.bw(D, X)[1] < 0.75) continue; if (Terrain.bw(D, X + 60)[1] > 0.75) { x.moveTo(X - p.x, -D - p.z); x.lineTo(X + 60 - p.x, -D - p.z); } if (Terrain.bw(D + 60, X)[1] > 0.75) { x.moveTo(X - p.x, -D - p.z); x.lineTo(X - p.x, -D - 60 - p.z); } } x.stroke(); }
       x.strokeStyle = '#3a2c1e'; x.lineWidth = 1.2; for (const h of this.hs) { const a = h.x - p.x, b = h.z - p.z; if (Math.abs(a) + Math.abs(b) > zoom * 1.6) continue; x.fillStyle = h.e.open ? '#a89c86' : '#fff1cf'; x.fillRect(a - 4, b - 4, 8, 8); x.strokeRect(a - 4, b - 4, 8, 8); } x.restore();
       // caminho: uma linha só, grossa
-      if (G && G.x !== undefined && G.l > 4) { x.lineJoin = x.lineCap = 'round'; for (const [w, k] of [[9, 'rgba(20,14,8,.75)'], [5, G.cor]]) { x.lineWidth = w; x.strokeStyle = k; x.beginPath(); x.moveTo(H, H); for (const q of this.rl && this.rt ? this.rl : [[G.x, G.z]]) x.lineTo(...P(q[0], q[1])); x.stroke(); } }
+      if (G && G.x !== undefined && G.l > 4) { x.lineJoin = x.lineCap = 'round'; for (const [w, k] of [[9, 'rgba(20,14,8,.75)'], [5, G.cor]]) { x.lineWidth = w; x.strokeStyle = k; x.beginPath(); x.moveTo(H, H); for (const q of this.rl && this.rt && !this.auV ? this.rl : [[G.x, G.z]]) x.lineTo(...P(q[0], q[1])); x.stroke(); } }
       const bola = (a, b, r, k, bd = '#1a1410') => { x.fillStyle = k; x.strokeStyle = bd; x.lineWidth = 2; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.stroke(); };
       for (const q of this.zs) { if (q.dead) continue; const [a, b] = P(q.x, q.z); if (a > 0 && b > 0 && a < S && b < S) bola(a, b, q.k === 'boss' ? 7 : 4, '#ff3b2a'); }
       const L = this.extras2 ? this.extras2().filter(q => !q.feita) : this.robjs().filter(q => q.t === 'sec' && !q.ok && q.l < 260); L.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); for (const q of cedo ? [] : L.slice(0, 3)) { let [a, b] = P(q.x, q.z); if (G && Math.hypot(q.x - G.x, q.z - G.z) < 3) continue; a = clamp(a, 12, S - 12); b = clamp(b, 12, S - 12); bola(a, b, 8, '#8d5fd0', '#fff'); x.fillStyle = '#fff'; x.font = '800 13px Figtree,sans-serif'; x.textAlign = 'center'; x.fillText('?', a, b + 4.5); }
       if (this.sup) { let [a, b] = P(this.sup.x, this.sup.z); a = clamp(a, 11, S - 11); b = clamp(b, 11, S - 11); x.fillStyle = '#ffd23f'; x.strokeStyle = '#1a1410'; x.lineWidth = 2; x.fillRect(a - 7, b - 7, 14, 14); x.strokeRect(a - 7, b - 7, 14, 14); }
-      if (this.net && this.rd) for (const A of this.rd.pl.values()) if (A.on) { const [a, b] = P(A.x, A.z); bola(clamp(a, 10, S - 10), clamp(b, 10, S - 10), 8, REDE.cores[A.slot] || '#fff', '#fff'); }
+      if (this.miniI) this.miniI(P, bola, S);
+      if (this.net && this.rd && !this.riv) for (const A of this.rd.pl.values()) if (A.on) { const [a, b] = P(A.x, A.z); bola(clamp(a, 10, S - 10), clamp(b, 10, S - 10), 8, REDE.cores[A.slot] || '#fff', '#fff'); }
       if (G && G.x !== undefined) { let [a, b] = P(G.x, G.z); const f = a < 18 || b < 18 || a > S - 18 || b > S - 18, g = Math.atan2(b - H, a - H); if (f) { const m = Math.max(Math.abs(a - H), Math.abs(b - H)) / (H - 19); a = H + (a - H) / m; b = H + (b - H) / m; } const pul = 1 + 0.12 * Math.sin(this.t * 5); x.save(); x.translate(a, b); if (f) { x.save(); x.rotate(g); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(20, 0); x.lineTo(9, -9); x.lineTo(9, 9); x.fill(); x.restore(); } x.scale(pul, pul); x.rotate(Math.PI / 4); x.fillStyle = G.cor; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.rect(-10, -10, 20, 20); x.fill(); x.stroke(); x.rotate(-Math.PI / 4); x.fillStyle = '#22180c'; x.font = '800 20px Figtree,sans-serif'; x.textAlign = 'center'; x.fillText('!', 0, 7); x.restore(); }
+      if (this.cars) for (const c of this.cars) if (c !== this.car && !c.qb) { const [a, b] = P(c.x, c.z); if (a > 4 && b > 4 && a < S - 4 && b < S - 4) { x.save(); x.translate(a, b); x.rotate(p.yaw - (c.yaw || 0)); x.fillStyle = '#5fd0ff'; x.strokeStyle = '#10243a'; x.lineWidth = 1.8; x.fillRect(-4, -7, 8, 14); x.strokeRect(-4, -7, 8, 14); x.restore(); } }
+      { const u = -Math.sin(-p.yaw), v = -Math.cos(p.yaw), m = Math.max(Math.abs(u), Math.abs(v)) / (H - 12); NN = [H + u / m - 9, H + v / m - 10, H + u / m + 9, H + v / m + 9]; } if (!cedo || this.net) this.miniN(x, P, G);
       { let a = H + sn * -1 * 0, b = 0; const u = -Math.sin(-p.yaw), v = -Math.cos(p.yaw), m = Math.max(Math.abs(u), Math.abs(v)) / (H - 12); a = H + u / m; b = H + v / m; x.font = '800 17px "Barlow Semi Condensed",Figtree,sans-serif'; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,.7)'; x.strokeText('N', a, b + 6); x.fillStyle = '#fff'; x.fillText('N', a, b + 6); }
       x.save(); x.translate(H, H); x.fillStyle = '#fff'; x.strokeStyle = '#1a1410'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -14); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
+    },
+    // nome de cada coisa no minimapa: amigo primeiro, depois veículo, base e lugar. Um nome nunca fica por cima do outro
+    miniN(x, P, G) {
+      const p = this.p, z = 14.5 * esc, L = [], fim = [[H0 - 15, H0 - 16, H0 + 15, H0 + 14], NN], dist = q => Math.hypot(q.x - p.x, q.z - p.z), dentro = q => { const [a, b] = P(q.x, q.z); return a > 4 && b > 4 && a < S - 4 && b < S - 4; }, poe = (t, q, k, r = 9, borda) => { if (t && (borda || dentro(q))) L.push([t, q, k, r]); };
+      if (this.net && this.rd && !this.riv) for (const A of this.rd.pl.values()) if (A.on) poe(String(A.nome || 'Amigo').slice(0, 12) + (dentro(A) ? '' : ' ' + Math.round(dist(A)) + ' m'), A, REDE.cores[A.slot] || '#fff', 9, 1);
+      if (this.x1) { x.font = `800 ${z}px "Barlow Semi Condensed",Figtree,sans-serif`; } else {
+        if (this.sup) poe('Airdrop', this.sup, '#ffe58a', 9, 1); if (this.resg) poe('Salve ' + this.resg.n, this.resg, '#ffc48a', 10, 1); for (const a of this.ares || []) poe(a.k === 'ov' ? 'OVNI' : 'Avião inimigo', a, '#9dffc4', 9, 1);
+        for (const f of this.fortes || []) poe(f.pego ? 'Base vencida' : f.n, f, '#dcb8ff', 10); if (casa) poe('Sua base', casa, '#ffb3a8', 9, 1);
+        for (const c of [...this.cars].filter(c => c !== this.car && !c.qb).sort((a, b) => dist(a) - dist(b)).slice(0, 5)) poe(CARROS[c.m || 0].n, c, '#bfeaff', 7); for (const g of this.garages || []) poe('Oficina', { x: g.x, z: -g.d }, '#fff', 7);
+        const V = LUGS.map(D => [D, this.lpl(D.id)]).filter(q => q[1] && !(G && G.x !== undefined && Math.hypot(q[1].x - G.x, q[1].z - G.z) < 12)).sort((a, b) => dist(a[1]) - dist(b[1])); V.forEach(([D, q], i) => { const d = dist(q); poe(D.n + (dentro(q) ? '' : ' ' + Math.round(d) + ' m'), q, '#fff3d6', 9, i === 0 && d < 450); }); for (const c of (this.cxs || []).slice(0, 8)) poe('Caixa', c, '#ffd48a', 7);
+      }
+      x.font = `800 ${z}px "Barlow Semi Condensed",Figtree,sans-serif`; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 3.6 * esc; x.strokeStyle = 'rgba(14,20,30,.9)'; if (G && G.x !== undefined) { const [a, b] = P(G.x, G.z), u = clamp(a, 19, S - 19), v = clamp(b, 19, S - 19); fim.push([u - 14, v - 14, u + 14, v + 14]); }
+      let n = 0; for (const [t, q, k, r] of L) { if (n > 8) break; const w = x.measureText(t).width / 2 + 3; if (w > H0) continue; let [a, b] = P(q.x, q.z); a = clamp(a, 10, S - 10); b = clamp(b, 10, S - 10); for (const v of [b + r + z * 0.85, b - r - 3, b + r + z * 1.9, b - r - z - 5]) { const u = clamp(a, w, S - w), c = [u - w, v - z * 0.8, u + w, v + z * 0.25]; if (c[1] < 1 || c[3] > S - 1 || fim.some(f => c[0] < f[2] && c[2] > f[0] && c[1] < f[3] && c[3] > f[1])) continue; fim.push(c); x.strokeText(t, u, v); x.fillStyle = k; x.fillText(t, u, v); n++; break; } } this.mnN = n;
     },
     xreset() { O.xreset.call(this); ti = novo = null; tx = 1e9; ch = ''; },
     xinit(im) {
