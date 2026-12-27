@@ -10,7 +10,7 @@
     GR.comeca(); mundo.call(this, s); const d = renderer.debug, c = d.checkShaderErrors, g = new THREE.PlaneGeometry(1, 1), k = new THREE.Scene(), so = ['folha', 'obra', 'blob', 'blood', 'hole', 'ring', 'ghost', 'facho'];
     for (const n in M) { if (n === 'obj' || so.includes(n)) k.add(new THREE.InstancedMesh(g, M[n], 1)); if (!so.includes(n)) k.add(/^(puff|po)$/.test(n) ? new THREE.Points(g, M[n]) : new THREE.Mesh(g, M[n])); }
     GR.poe(GR.n); for (const n of ['bright', 'blur', 'aoM', 'aoB', 'fin']) if (post[n]) k.add(new THREE.Mesh(g, post[n]));
-    d.checkShaderErrors = false; try { renderer.compile(k, cam); renderer.getContext().flush(); } catch (e) {} d.checkShaderErrors = c;
+    d.checkShaderErrors = false; try { PLACA.seco(renderer, k, cam); } catch (e) {} d.checkShaderErrors = c;
   };
 
   // ---------- sombras ----------
@@ -51,7 +51,7 @@
 
   Object.assign(Z, {
     // manda preparar todos os materiais de uma vez (a placa faz em paralelo), para nada engasgar no meio do jogo
-    init() { const d = renderer.debug, c = d.checkShaderErrors; d.checkShaderErrors = false; init.call(this); try { renderer.compile(scene, cam); this.aquece(); } catch (e) {} d.checkShaderErrors = c; },
+    init() { const d = renderer.debug, c = d.checkShaderErrors; d.checkShaderErrors = false; init.call(this); const fim = () => { d.checkShaderErrors = false; try { renderer.compile(scene, cam); this.aquece(); } catch (e) {} d.checkShaderErrors = c; }; if (PLACA.abrindo) { try { PLACA.seco(renderer, scene, cam); } catch (e) {} PLACA.guarda(fim); } else fim(); d.checkShaderErrors = c; },
     // desenha tudo uma vez, escondido, no carregamento: a primeira vez de cada coisa não engasga mais no meio do jogo
     aquece() {
       const t = performance.now(), L = []; scene.traverse(o => { L.push([o, o.visible, o.frustumCulled, o.count]); }); try { for (const [o] of L) { o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh && !o.count) o.count = 1; } post.render(scene, cam); if (Sh.rt && Sh.mat && GR.tem('som')) { scene.overrideMaterial = Sh.mat; renderer.setRenderTarget(Sh.rt); renderer.render(scene, Sh.cam); } }

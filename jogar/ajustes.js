@@ -25,6 +25,8 @@
     som: [
       { t: 'Volume do jogo', fx: [0, 100, 5, '%'], le: () => save.vol === undefined ? 100 : save.vol, poe: v => Snd.volume(v) },
       { t: 'Som', bot: ['mute3', 'song2'] },
+      { t: 'Música da abertura', d: 'Toca enquanto o jogo carrega. Toque em uma para ouvir.', op: () => window.TRILHA ? TRILHA.lista.map(([a, b]) => [a, a === 'minha' ? TRILHA.nome(a) === b ? 'Escolher do meu aparelho' : 'Minha: ' + esc(TRILHA.nome(a)) : b]) : null, le: () => TRILHA.qual(), poe: async v => { if (v !== 'minha') return void TRILHA.amostra(v); const e = await TRILHA.arquivo(); if (e) aviso(e); } },
+      { t: 'Volume da abertura', fx: [0, 100, 5, '%'], le: () => window.TRILHA ? TRILHA.volume() : 0, poe: v => TRILHA.volume(v) },
       { t: 'Conversar no online', d: 'Perto: só ouve quem está por perto. Rádio: o grupo todo ouve.', op: () => [['aperta', 'Segurar para falar'], ['aberta', 'Microfone aberto'], ['nao', 'Desligado']], le: () => VOZ.modo(), poe: v => VOZ.muda(v) },
       { t: 'Volume dos amigos', fx: [0, 200, 10, '%'], le: () => save.vozv === undefined ? 100 : save.vozv, poe: v => { save.vozv = v; store(); } },
       { t: 'Teclas da voz', txt: () => Z.touch ? 'No celular, os botões Falar e Rádio aparecem na tela.' : `${kn('CapsLock')} fala com quem está perto. A ${kn('Backquote')} fala no rádio. Use fone para não dar eco.` },
@@ -32,9 +34,10 @@
     ],
     com: [],
   };
+  const esc = s => ('' + s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), aviso = t => { const e = $('zcfps'); e.textContent = t; avi = performance.now() + 5000; }; let avi = 0;
   const A = window.AJUSTES = {
     abre(d, a) { de = d; if (a) aba = a; this.monta(); Snd.play('ui'); show('zcfg'); if (PC && PC.tela) PC.tela('').then(v => { janela = v; this.pinta(); }); this.pinta(); },
-    fecha() { if (de === 'zpause') { show('zpause'); Z.pintaPausa('mis'); } else show('menu'); Snd.play('ui'); },
+    fecha() { if (window.TRILHA) TRILHA.chega(); if (de === 'zpause') { show('zpause'); Z.pintaPausa('mis'); } else show('menu'); Snd.play('ui'); },
     monta() {
       if (el.pronto) return; el.pronto = 1; for (const k in L) { const S = el.querySelector(`[data-p="${k}"]`); L[k].forEach((q, i) => { const e = nov(`<div class="cl"><span>${q.t}${q.d ? `<small>${q.d}</small>` : ''}</span></div>`); q.e = e; if (q.op) { q.c = nov(`<div class="cs" role="group" aria-label="${q.t}"></div>`); q.c.onclick = async v => { const b = v.target.closest('button'); if (!b) return; Snd.play('ui'); await q.poe(b.dataset.v); this.pinta(); }; } else if (q.fx) { q.c = nov(`<div class="cr"><input type="range" aria-label="${q.t}" min="${q.fx[0]}" max="${q.fx[1]}" step="${q.fx[2]}"><b></b></div>`); q.c.firstChild.oninput = v => { q.poe(+v.target.value); q.c.lastChild.textContent = v.target.value + q.fx[3]; }; } else if (q.bot) { q.c = nov('<div class="cs"></div>'); q.c.append(...q.bot.map($)); } else q.c = nov('<div style="font-size:18px;line-height:1.35"></div>'); e.append(q.c); S.append(e); }); }
       // o que já existia nas opções da pausa e não tem lugar novo vem junto, funcionando igual
@@ -44,7 +47,7 @@
       if (!el || !el.pronto) return; for (const b of el.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.a === aba); for (const s of el.querySelectorAll('[data-p]')) s.hidden = s.dataset.p !== aba;
       for (const q of L[aba]) { if (q.op) { const O = q.op(); q.e.hidden = !O; if (!O) continue; const v = q.le(), k = JSON.stringify(O); if (q.k !== k) { q.k = k; q.c.innerHTML = O.map(o => `<button data-v="${o[0]}">${o[1]}</button>`).join(''); } for (const b of q.c.children) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); } } else if (q.fx) { q.c.firstChild.value = q.le(); q.c.lastChild.textContent = q.le() + q.fx[3]; } else if (q.txt) q.c.textContent = q.txt(); } this.placa();
     },
-    placa() { const t = GR.soft ? 'Sem placa de vídeo ativa: atualize o driver' : `${Math.round(cont.v)} FPS agora${GR.placa ? '. ' + GR.placa : ''}`, e = $('zcfps'); if (e.textContent !== t) e.textContent = t; },
+    placa() { if (performance.now() < avi) return; const t = GR.soft ? 'Sem placa de vídeo ativa: atualize o driver' : `${Math.round(cont.v)} FPS agora${GR.placa ? '. ' + GR.placa : ''}`, e = $('zcfps'); if (e.textContent !== t) e.textContent = t; },
   };
   // contador de quadros de verdade, duas vezes por segundo
   const cont = { n: 0, t: 0, v: 0 }, mede = GR.mede; let vf = null; const mostra = () => { if (!vf) { vf = document.createElement('div'); vf.id = 'zfps'; document.body.append(vf); } vf.hidden = !save.vfps; };

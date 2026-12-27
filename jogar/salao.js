@@ -26,7 +26,7 @@
       AMG.fs.push(nomeia); nomeia(); const mv = window.menu; if (mv) window.menu = function () { mv(); nomeia(); };
     },
   });
-  addEventListener('DOMContentLoaded', () => { const M = $('mam'); if (M) { const h = document.createElement('div'); h.id = 'mperf'; h.innerHTML = '<b></b><small></small><button type="button"></button>'; h.lastChild.onclick = () => ENTRA.abre(true); M.append(h); } nomeia(); });
+  addEventListener('guarapronto', () => { const M = $('mam'); if (M) { const h = document.createElement('div'); h.id = 'mperf'; h.innerHTML = '<b></b><small></small><button type="button"></button>'; h.lastChild.onclick = () => ENTRA.abre(true); M.append(h); } nomeia(); });
   // o grupo inteiro com vida, você primeiro
   setInterval(() => {
     if (!gr) return; const r = Z.rd, on = !!(r && Z.net && Z.p && !$('zhud').hidden); if (gr.hidden === on) gr.hidden = !on; if (!on) { gk = ''; return; }

@@ -263,6 +263,7 @@ const CORPO = { ready: false, L: 64, N: 128, sets: {}, fila: [] };
   void main(){pinta();`.replace('float he=abs(p.y-D(C1.w));', '');
   const troca = (s, novo) => { const i = s.lastIndexOf('void main(){'); return s.slice(0, i) + novo + s.slice(i + 12); };
   // ---------- montagem ----------
+  const medidas = leve => leve ? [[0.024, 0.011, 0.012], [0.04, 0.017, 0.02], [0.062, 0.028, 0.03]] : [[0.0195, 0.008, 0.0082], [0.032, 0.014, 0.0155], [0.058, 0.026, 0.028]], pre = new Map(), ja = (k, f) => { const v = pre.get(k); if (!v) return f(); pre.delete(k); return v; }; // o que a abertura já esculpiu
   Object.assign(CORPO, {
     tex: null, mat: null,
     init() {
@@ -276,9 +277,10 @@ const CORPO = { ready: false, L: 64, N: 128, sets: {}, fila: [] };
   void main(){ossos();`; m.vertexShader = troca(m.vertexShader, a); m.needsUpdate = true; },
     malha(k, g, n) { this.crua = g; const G = new THREE.BufferGeometry(); for (const [a, q, s] of [['position', 'p', 3], ['normal', 'n', 3], ['osso', 'w', 4], ['tipo', 't', 2], ['col', 'c', 3]]) G.setAttribute(a, new THREE.BufferAttribute(g[q] instanceof Float32Array ? g[q] : new Float32Array(g[q]), s)); G.setIndex(g.i); const l = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); l.setUsage(THREE.DynamicDrawUsage); G.setAttribute('linha', l); const m = new THREE.InstancedMesh(G, this.mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.visible = false; m.layers.enable(1); scene.add(m); m.linha = l; this.sets[k] = m; return m; },
     solta(k) { const m = this.sets[k]; if (!m) return; scene.remove(m); m.geometry.dispose(); delete this.sets[k]; },
+    adianta(leve) { const H = medidas(leve), L = []; H.forEach(([a, b, c], i) => { for (const [k, f] of [['t', () => corpo(a)], ['d', () => mao(c)], ['c0', () => cabeca(b, 0)], ['c1', () => cabeca(b, 1)]]) L.push(() => pre.set(k + i, f())); }); for (const k in PECA) L.push(() => pre.set('p' + k, PECA[k](leve ? 0.015 : 0.0105))); return L; },
     gente(leve) { // corpo inteiro em três detalhes, zumbi e gente viva
-      const H = leve ? [[0.024, 0.011, 0.012], [0.04, 0.017, 0.02], [0.062, 0.028, 0.03]] : [[0.0195, 0.008, 0.0082], [0.032, 0.014, 0.0155], [0.058, 0.026, 0.028]]; H.forEach(([a, b, c], i) => { const T = corpo(a), D = mao(c); this.malha('z' + i, une(T, cabeca(b, 0), D), 64); this.malha('v' + i, une(T, cabeca(b, 1), D), 8); for (const t of ['z', 'v']) this.sets[t + i].layers.set(0); if (i > 1) this.malha('sombra', this.crua, 80).layers.set(1); }); // a sombra de todos sai da malha mais simples
-      for (const k in PECA) this.malha(k, PECA[k](leve ? 0.015 : 0.0105), 64);
+      const H = medidas(leve); H.forEach(([a, b, c], i) => { const T = ja('t' + i, () => corpo(a)), D = ja('d' + i, () => mao(c)); this.malha('z' + i, une(T, ja('c0' + i, () => cabeca(b, 0)), D), 64); this.malha('v' + i, une(T, ja('c1' + i, () => cabeca(b, 1)), D), 8); for (const t of ['z', 'v']) this.sets[t + i].layers.set(0); if (i > 1) this.malha('sombra', this.crua, 80).layers.set(1); }); // a sombra de todos sai da malha mais simples
+      for (const k in PECA) this.malha(k, ja('p' + k, () => PECA[k](leve ? 0.015 : 0.0105)), 64);
     },
     pecas: PECA, cabecaV: cabeca,
     zera() { for (const k in this.sets) this.sets[k].count = 0; this.nl = 1; },

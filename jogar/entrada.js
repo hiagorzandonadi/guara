@@ -17,6 +17,6 @@ body.ent #menu>*{opacity:0!important;pointer-events:none}#menu>*{transition:opac
     fecha() { if (!this.on) return; this.on = 0; Snd.start(); Snd.play('perfect'); el.classList.add('vai'); document.body.classList.remove('ent'); setTimeout(() => { if (!this.on) el.hidden = true; }, 480); const g = document.querySelector('#menu nav:not([hidden]) button:not([hidden])'); if (g && !$('menu').hidden) g.focus({ preventScroll: true }); },
   };
   // entra uma vez por abertura do jogo; convite aceito ou partida começando fecha sozinha
-  addEventListener('DOMContentLoaded', () => { if (!/[?&]semtela/.test(location.search)) ENTRA.abre(); });
+  addEventListener('guarapronto', () => { if (!/[?&]semtela/.test(location.search)) ENTRA.abre(); });
   const st = Z.start, ao = Z.abreOnline; Z.start = function (d) { if (!d && ENTRA.on) ENTRA.fecha(); return st.call(this, d); }; Z.abreOnline = function (...a) { if (ENTRA.on && ok(save.nome)) ENTRA.fecha(); return ao.apply(this, a); };
 }

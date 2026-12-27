@@ -36,10 +36,13 @@ void main(){float e=1./RES;vec2 a=S(u),b=S(u+vec2(e,0.)),c=S(u+vec2(0.,e));vec2 
     onda: [13, `vec2 S(vec2 q){float a=tf(q,6.),b=1.-abs(tf(q+vec2(.3,.1),9.)*2.-1.),c=tf(q+.6,20.);return vec2(a*.5+b*.3+c*.14,b);}`],
   };
   const tam = (k, N) => /areia|mato|terra|asfalto/.test(k) ? N : Math.min(N, 512);
-  Mat.assar = r => {
-    if (Mat.pronto) return; Mat.pronto = true; const lite = Mat.leve = matchMedia('(pointer:coarse)').matches, N = lite ? 512 : 1024, sc = new THREE.Scene(), c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); q.frustumCulled = false; sc.add(q);
+  let feito = null; Mat.prepara = r => {
+    if (feito) return feito; const lite = Mat.leve = matchMedia('(pointer:coarse)').matches, N = lite ? 512 : 1024, sc = new THREE.Scene(), c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); q.frustumCulled = false; sc.add(q);
     // todos os desenhos vão para a placa juntos; só depois cada textura é pintada
-    const mats = {}, jun = new THREE.Scene(), chk = r.debug.checkShaderErrors; r.debug.checkShaderErrors = false; for (const k in R) { const n = tam(k, N), f = R[k][0] * n / 512, m = mats[k] = new THREE.ShaderMaterial({ defines: { RES: n + '.', FOR: f + (f % 1 ? '' : '.') }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: PRE + R[k][1] + POS, depthTest: false, depthWrite: false, blending: THREE.NoBlending }); jun.add(new THREE.Mesh(q.geometry, m)); } r.compile(jun, c); if (r.getContext().flush) r.getContext().flush();
+    const mats = {}, jun = new THREE.Scene(), chk = r.debug.checkShaderErrors; r.debug.checkShaderErrors = false; for (const k in R) { const n = tam(k, N), f = R[k][0] * n / 512, m = mats[k] = new THREE.ShaderMaterial({ defines: { RES: n + '.', FOR: f + (f % 1 ? '' : '.') }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: PRE + R[k][1] + POS, depthTest: false, depthWrite: false, blending: THREE.NoBlending }); jun.add(new THREE.Mesh(q.geometry, m)); } PLACA.seco(r, jun, c); r.debug.checkShaderErrors = chk; return feito = { lite, N, sc, c, q, mats };
+  };
+  Mat.assar = r => {
+    if (Mat.pronto) return; Mat.pronto = true; const { lite, N, sc, c, q, mats } = Mat.prepara(r), chk = r.debug.checkShaderErrors; r.debug.checkShaderErrors = false;
     const an = Math.min(r.capabilities.getMaxAnisotropy(), lite ? 2 : 8), old = r.getRenderTarget();
     for (const k in R) {
       const n = tam(k, N), t = new THREE.WebGLRenderTarget(n, n, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false, stencilBuffer: false, anisotropy: an });

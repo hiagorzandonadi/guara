@@ -2,7 +2,8 @@
 const HW = 3.1, HD = 2.6; // meia largura e meia profundidade da casa
 
 // desenha a arma de lado num canvas, usando a própria malha 3D
-function gunIcon(g, w = 220, h = 84) {
+function gunIcon(g, w = 220, h = 84) { return PREGUICA.poe(() => gunIconJa(g, w, h)); }
+function gunIconJa(g, w, h) {
   const P = g.attributes.position, C = g.attributes.col, N = g.attributes.normal, T = []; let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
   for (let i = 0; i < P.count; i++) { const x = -P.getZ(i), y = P.getY(i); a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }
   for (let i = 0; i < P.count; i += 3) T.push([P.getX(i) + P.getX(i + 1) + P.getX(i + 2), i]); T.sort((p, q) => p[0] - q[0]);
