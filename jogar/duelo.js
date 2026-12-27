@@ -45,7 +45,7 @@ Models.larena = () => { const D = LUG.larena, g = merge(D.p); D.p = null; return
 #zx1p i{display:block;font:400 clamp(60px,17vh,150px)/1 Chango,${F};margin-top:6vh;text-shadow:0 4px 18px rgba(0,0,0,.55);color:#fff6e4}#zx1p i.t{font-size:clamp(34px,8vh,72px)}
 #zx1f{display:grid;place-items:center;background:rgba(9,8,14,.62);text-align:center}#zx1f>div{display:grid;gap:14px;justify-items:center;padding:20px}#zx1f h2{margin:0;font:400 clamp(46px,12vh,104px)/1 Chango,${F};color:#fff6e4}#zx1f b{font:400 clamp(34px,7vh,60px)/1 Chango,${F}}#zx1f p{margin:0;font-size:20px}#zx1f .b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #menu #mx1{flex:1 1 100%;padding:clamp(9px,1.5vh,15px) 20px;font-size:clamp(20px,2.9vh,25px)}#menu #mon{flex-basis:100%}#menu #mx1::after{content:"Contra um amigo, numa arena pequena"}@media(max-height:560px){#menu #mx1{flex-basis:20%}#menu #mx1::after{display:none}#menu #mon{flex-basis:40%}}
-body.x1on :is(#zgru,.ztag,#zradar,#zmini,#zres,.ztl,#zrec,#zfoco,#zprox,#zlv,#zfm,.zfb,#zfn,#zbk,#zbq,#zpet,#zguia,#zalvo,#zonh,#zbb,#zbi,#zsup,#zobj,#zlal,#ztip,#zfoco,#ztuv,#zslots .pica,#zslots #tool-2,#zslots .it:not([aria-label^=Granada]),#zkeysh,#zcart,#zlocal,#zbus,#zdia,#zpts){display:none!important}`; document.head.append(st);
+body.x1on :is(#zgru,.ztag,#zradar,#zmini,#zres,.ztl,#zrec,#zfoco,#zprox,#zlv,#zfm,.zfb,#zfn,#zbk,#zbq,#zpet,#zguia,#zalvo,#zonh,#zbb,#zbi,#zsup,#zobj,#zlal,#ztip,#zfoco,#ztuv,#zslots .pica,#zslots #tool-2,#zslots .it:not([aria-label^=Granada]),#zkeysh,#zcart,#zlocal,#zbus,#zdia,#zpts){display:none!important}`; document.head.append(st); X.css = st.textContent;
   const el = (h, id) => { const e = document.createElement('section'); e.id = id; e.hidden = true; e.innerHTML = h; document.body.append(e); return e; };
   let T = null, P1 = null, FI = null, tm = 0;
   const monta = () => {
@@ -120,5 +120,5 @@ body.x1on :is(#zgru,.ztag,#zradar,#zmini,#zres,.ztl,#zrec,#zfoco,#zprox,#zlv,#zf
     xbind() { O.xbind.call(this); if (!T) monta(); const b = document.createElement('button'); b.id = 'mx1'; b.textContent = 'X1'; b.onclick = () => this.abreX1(); $('mon').after(b); },
   });
   // com o amigo dentro da sala, começa sozinho
-  setInterval(() => { if (T && !T.hidden) lista(); const r = Z.rd; if (!r || !r.x1 || !r.host || Z.net) { tm = 0; return; } if (!r.pl.size) { tm = 0; return; } if (++tm === 1) diz(`${[...r.pl.values()][0].nome} entrou. Começando...`); if (tm === 4) $('zongo').onclick(); }, 300);
+  setInterval(() => { if (T && !T.hidden) lista(); const r = Z.rd; if (!r || r.x1 !== 1 || !r.host || Z.net) { tm = 0; return; } if (!r.pl.size) { tm = 0; return; } if (++tm === 1) diz(`${[...r.pl.values()][0].nome} entrou. Começando...`); if (tm === 4) $('zongo').onclick(); }, 300);
 }

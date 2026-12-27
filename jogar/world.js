@@ -194,7 +194,7 @@ const World = {
       const c = this.chunks.find(c => c.i === null || c.i < first || c.i >= first + CHUNKS); c.build(i); if (!all && ++built >= 1) break;
     }
     while (this.next < first + CHUNKS) this.spawn(this.next++);
-    if (this.ents.length && this.ents[0].d < d - 40) this.ents = this.ents.filter(e => e.d > d - 40);
+    const gu = this.guarda || 40; if (this.ents.length && this.ents[0].d < d - gu) this.ents = this.ents.filter(e => e.d > d - gu);
   },
   arena(seed, C) {
     Terrain.seed = seed % 100000 + 1; this.oseed = seed; this.rng = mulberry(seed); this.next = Infinity; this.back = 480; this.chunks.forEach(c => c.i = null); this.cells = new Map(); this.key = ''; this.open(C.d, 0, true);

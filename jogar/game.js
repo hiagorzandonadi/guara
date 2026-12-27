@@ -82,14 +82,14 @@ let tq = 0;
 function toast(txt, v, cls = '') { const e = document.createElement('div'); e.className = 'toast ' + cls; const b = document.createElement('b'); b.textContent = txt; e.append(b); if (v) { const s = document.createElement('span'); s.textContent = '+' + fmt(v); e.append(s); } const T = $(Z.on ? 'ztoasts' : 'toasts'); T.append(e); while (T.children.length > 3) T.firstChild.remove(); setTimeout(() => e.remove(), 1500); }
 
 function crash() {
-  if (S.inv > 0 || S.fly > 0) return;
+  if (S.inv > 0 || S.fly > 0 || DUPLA.on && DUPLA.protege()) return;
   S.v *= 0.42; S.tumble = 0.9; S.inv = 1.7; S.combo = 0; S.flip = 0; S.flipGo = false; shake = 1; loseBirds(Math.ceil(S.birds.length / 2));
   for (let i = 0; i < 50; i++) puff(S.x + rnd(2), S.y + 0.5, -S.d + rnd(2), rnd(14), Math.random() * 11, rnd(14) - S.v * 0.5, 1.1, 0.9);
   Snd.play('crash'); if (mode === 'play') toast('Tombo!', 0, 'bad');
 }
 function startFly() {
   S.fly = 7; S.flyY = S.y; S.st.flights++; S.flip = 0; S.flipGo = false; flash = 0.35; Snd.play('fly'); addScore(500, 'Revoada!', 'big');
-  const p0 = rnd(6); for (let i = 0; i < 90; i++) { const d = S.d + 45 + i * 5, x = clamp(S.x * (1 - Math.min(i / 25, 1)) + Math.sin(i * 0.13 + p0) * 20 * Math.min(i / 14, 1), -40, 40); World.add('feather', d, x, flyH(d, x) + 0.6); }
+  const p0 = rnd(6), rg = World.rng; World.rng = Math.random; /* o sorteio da pista não pode andar: ela é igual para todo mundo */ for (let i = 0; i < 90; i++) { const d = S.d + 45 + i * 5, x = clamp(S.x * (1 - Math.min(i / 25, 1)) + Math.sin(i * 0.13 + p0) * 20 * Math.min(i / 14, 1), -40, 40); World.add('feather', d, x, flyH(d, x) + 0.6); } World.rng = rg;
 }
 const flyH = (d, x) => (Terrain.g(d - 20, x) + Terrain.g(d + 10, x) + Terrain.g(d + 40, x)) / 3 + 12;
 
@@ -186,6 +186,7 @@ function draw(dt) {
   const F = []; S.birds.forEach((b, i) => { const r = (i >> 1) + 1, s = i % 2 ? 1 : -1, fl = S.fly > 0, tx = S.x + s * r * (fl ? 1.7 : 2.3) + Math.sin(time * 1.3 + b.k) * 0.4, ty = S.y + (fl ? 2.6 : 3.4) + r * 0.35 + Math.sin(time * 2 + b.k) * 0.3, tz = z - 3 + r * 1.9; b.x += (tx - b.x) * k(4.5); b.y += (ty - b.y) * k(5); b.z += -S.v * dt; b.z += (tz - b.z) * k(5); b.rz = clamp(-(tx - b.x) * 0.2, -0.6, 0.6); b.rx = clamp(S.vy * 0.012, -0.3, 0.3); F.push(b); });
   for (let i = strays.length - 1; i >= 0; i--) { const b = strays[i]; b.away -= dt; b.x += b.sx * dt; b.y += 9 * dt; b.z -= S.v * 0.8 * dt; b.ry = -b.sx * 0.03; if (b.away < 0) strays.splice(i, 1); else F.push(b); }
   for (let i = 0; i < 7; i++) F.push({ x: Math.sin(time * 0.1 + i) * 30 + 55 + i * 4, y: 44 + Math.sin(i * 3 + time * 0.4) * 5, z: z - 190 - i * 7 + Math.cos(i * 2) * 5, rz: 0.1 });
+  if (DUPLA.on) DUPLA.desenha(F, dt);
   World.draw(F, time);
   // jatos de areia ou água
   if (!S.air && dt > 0) { const n = Math.min(3, 1 + Math.abs(S.vx) / 9 | 0) * (S.v > 22 ? 1 : 0); for (let i = 0; i < n; i++) puff(S.x + rnd(0.6), S.y + 0.15, z + 1, -S.vx * 0.35 + rnd(5), 1.5 + Math.random() * (S.wet ? 8 : 4) + Math.abs(S.vx) * 0.12, -S.v * 0.35 + rnd(3), S.wet ? 0.5 : 0.75, 0.65, S.wet ? 1 : 0, 13, 0.4); }
@@ -198,7 +199,7 @@ function draw(dt) {
   const ah = S.d + 16; look.set(lerp(camP.x, S.x, 0.75) + (menu && !por ? -1.4 : 0), lerp(S.y + 1.4, T.g(ah, S.x) + 1.8, 0.4), -ah); if (menu && por) cam.setViewOffset(100, 100 / asp, 0, 24 / asp, 100, 100 / asp); else if (cam.view) cam.clearViewOffset(); cam.lookAt(look); if (!calm) cam.rotateZ(roll * 0.13);
   const fov = (por ? 74 : 60) + clamp(S.v - 30, 0, 50) * 0.28; cam.fov += (fov - cam.fov) * k(4); cam.updateProjectionMatrix();
   // luz, tempestade, brilho
-  hour = S.d / 1500; setHour(hour); U.uT.value = time; flash *= Math.exp(-6 * dt); stormFx += ((mode === 'over' ? 1 : near * 0.55) - stormFx) * k(mode === 'over' ? 3 : 3);
+  hour = S.d / 1500 + DUPLA.hora; setHour(hour); U.uT.value = time; flash *= Math.exp(-6 * dt); stormFx += ((DUPLA.on ? Math.max(near * 0.4, DUPLA.areia()) : mode === 'over' ? 1 : near * 0.55) - stormFx) * k(mode === 'over' ? 3 : 3);
   const f = post.fin.uniforms; f.sp.value = calm ? 0 : clamp((S.v - 34) / 40, 0, 1) * 1.6; f.st.value = stormFx; f.fl.value = calm ? 0 : flash;
   post.render(scene, cam); Snd.amb(mode === 'pause' ? 0 : S.v, !S.air, S.wet, mode === 'play' ? near : 0); Snd.level = mode === 'play' ? (S.fly > 0 ? 3 : S.birds.length > 4 ? 2 : S.birds.length > 0 ? 1 : 0) : 1;
 }
@@ -221,11 +222,15 @@ function show(id) { for (const s of ['menu', 'shop', 'over', 'pause', 'zcards', 
 const active = () => GOALS.map((g, i) => i).filter(i => !save.done.includes(i)).slice(0, 3);
 function goalsHtml(el, list, stat) { el.innerHTML = list.length ? list.map(i => { const g = GOALS[i], v = stat ? Math.min(stat[g[0]], g[1]) : 0, ok = stat && v >= g[1]; return `<li class="${ok ? 'ok' : ''}"><span>${g[2]}</span><b>${ok ? 'Feito, +' + g[3] : stat ? fmt(v) + '/' + fmt(g[1]) : g[3] + ' penas'}</b></li>`; }).join('') : '<li><span>Todas as missões cumpridas</span></li>'; }
 function menu() { if (mode === 'zpause') Z.keep(); mode = 'menu'; $('cont').hidden = !save.world; $('go').textContent = save.world ? 'Mundo novo' : 'Jogar'; $('go').classList.toggle('go', !save.world); if (save.world) $('contd').textContent = 'Dia ' + save.world.wave + ', ' + fmt(save.world.kills) + ' zumbis mortos'; stormFx = 0; daily = false; Z.start(true); $('mbestz').textContent = fmt(save.bestz || 0); goalsHtml($('goals'), active()); $('mbest').textContent = fmt(save.best); $('mpen').textContent = fmt(save.feathers); const t = save.day[today()]; $('daybest').textContent = t ? 'Seu recorde de hoje: ' + fmt(t) : 'As mesmas dunas para todo mundo, só hoje'; show('menu'); }
-function play(isDaily) { if (Z.on) Z.stop(); daily = isDaily; Snd.start(); mode = 'play'; inp = { hold: false, steer: 0, flip: false }; fresh(isDaily ? today() : 1 + Math.random() * 1e9 | 0); ui = {}; save.runs++; store(); stormFx = 0; $('toasts').textContent = ''; show(null); document.activeElement && document.activeElement.blur(); }
-function over() {
-  mode = 'over'; Snd.play('over'); const s = S.end = Object.assign({}, S.st), rec = s.score > save.best; const list = active(); let gain = s.feathers;
+function play(isDaily, sd) { if (Z.on) Z.stop(); daily = isDaily; Snd.start(); mode = 'play'; inp = { hold: false, steer: 0, flip: false }; fresh(sd || (isDaily ? today() : 1 + Math.random() * 1e9 | 0)); ui = {}; save.runs++; store(); stormFx = 0; $('toasts').textContent = ''; show(null); document.activeElement && document.activeElement.blur(); }
+// penas e missões de uma descida
+function premia(s) {
+  const rec = s.score > save.best, list = active(); let gain = s.feathers;
   for (const i of list) if (s[GOALS[i][0]] >= GOALS[i][1]) { save.done.push(i); gain += GOALS[i][3]; }
-  save.feathers += gain; if (rec) save.best = Math.floor(s.score); if (daily) save.day = { [today()]: Math.max(save.day[today()] || 0, Math.floor(s.score)) }; store();
+  save.feathers += gain; if (rec) save.best = Math.floor(s.score); if (daily) save.day = { [today()]: Math.max(save.day[today()] || 0, Math.floor(s.score)) }; store(); return { rec, list, gain };
+}
+function over() {
+  mode = 'over'; Snd.play('over'); const s = S.end = Object.assign({}, S.st), { rec, list, gain } = premia(s);
   $('otitle').textContent = rec ? 'Novo recorde' : 'A tempestade te pegou'; $('oscore').textContent = fmt(s.score); $('ostats').innerHTML = [['Distância', fmt(s.dist) + ' m'], ['Pousos perfeitos', s.perfects], ['Mortais', s.flips], ['Penas ganhas', '+' + fmt(gain)]].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
   goalsHtml($('ogoals'), list, s); $('copy').textContent = 'Copiar resultado'; $('hud').hidden = true; $('tip').hidden = true; $('warn').hidden = true; setTimeout(() => mode === 'over' && show('over'), 900);
 }
@@ -251,8 +256,8 @@ let fg = null; const V = $('view');
 V.addEventListener('pointerdown', e => { if (mode !== 'play') return; fg = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; try { V.setPointerCapture(e.pointerId); } catch (_) {} inp.hold = true; });
 V.addEventListener('pointermove', e => { if (!fg || e.pointerId !== fg.id || mode !== 'play') return; const dx = e.clientX - fg.x, w = 58; inp.steer = Math.abs(dx) < 8 ? 0 : clamp(dx / w, -1, 1); if (Math.abs(dx) > w * 1.3) fg.x = e.clientX - Math.sign(dx) * w * 1.3; const dy = e.clientY - fg.y; if (dy < -46) { inp.flip = true; inp.hold = false; fg.y = e.clientY; } else if (dy > 0) fg.y = e.clientY; });
 const lift = e => { if (fg && e.pointerId === fg.id) { fg = null; inp.hold = false; inp.steer = 0; } }; V.addEventListener('pointerup', lift); V.addEventListener('pointercancel', lift); V.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('blur', () => { for (const k in keys) keys[k] = 0; pause(true); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); Snd.sleep(document.hidden); });
+addEventListener('blur', () => { for (const k in keys) keys[k] = 0; if (DUPLA.on) { inp.hold = false; inp.steer = 0; } else pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !DUPLA.on) pause(true); Snd.sleep(document.hidden); });
 
 // ---------- laço ----------
 let q = 1, slow = 0, fast = 0, lastT = 0;
@@ -262,10 +267,11 @@ addEventListener('resize', size);
   setInterval(() => { const v = $('view'), a = v.clientWidth / v.clientHeight; if (a > 0 && (Math.abs(cam.aspect - a) > 0.004 || Math.abs(v.width / v.height - a) > 0.02)) size(); }, 300);
 function advance(dt) { const n = Math.max(1, Math.ceil(dt / 0.0085)); for (let i = 0; i < n; i++) step(dt / n); World.update(S.d); }
 function frame(now) {
-  requestAnimationFrame(frame); if (GR.pula(now)) return; const gapT = now - lastT, raw = clamp(gapT / 1000, 0, 0.1); lastT = now; let dt = Math.min(raw, 0.05); if (mode === 'pause') dt = 0; time += dt;
+  requestAnimationFrame(frame); if (GR.pula(now)) return; const gapT = now - lastT, raw = clamp(gapT / 1000, 0, 0.1); lastT = now; let dt = Math.min(raw, 0.05); if (mode === 'pause' && !DUPLA.on) dt = 0; time += dt;
   GR.mede(gapT);
   if (Z.on) { time -= dt; Z.frame(dt); return; }
-  if (mode === 'menu') { bot(); S.gap = 200; advance(dt); } else if (mode === 'play') { advance(dt); if (S.gap <= 0) over(); hud(); tips(); } else if (mode === 'over') { inp.hold = false; inp.steer = 0; S.v *= Math.exp(-1.2 * dt); advance(dt * 0.6); S.gap = 0; }
+  if (DUPLA.on) { DUPLA.quadro(dt); if (!Z.on) draw(dt); return; }
+  if (mode === 'menu') { bot(); S.gap = 200; advance(dt); } else if (mode === 'play') { DUPLA.guia(); advance(dt); if (S.gap <= 0) over(); hud(); tips(); } else if (mode === 'over') { inp.hold = false; inp.steer = 0; S.v *= Math.exp(-1.2 * dt); advance(dt * 0.6); S.gap = 0; }
   draw(dt);
 }
 board = BOARDS.find(b => b.id === save.board) || BOARDS[0]; dress(board); Snd.on = !save.mute; muteUi(); size(); menu(); $('load').remove(); requestAnimationFrame(t => { lastT = t; frame(t); });
