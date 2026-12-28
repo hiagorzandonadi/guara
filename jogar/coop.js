@@ -2,7 +2,7 @@
 {
   const { avanca, cumpre, abre, conta, diz, solta, fere, keep, dormem, dorme, cenaVai, escolhe, pgFixo, ride, alvo, xinit, xstep, bped, ladoVai, conq, final } = Z, { CH, D2, dist, vivos, giro, pontos } = Z.H;
   Object.defineProperty(Z, 'semH', { configurable: true, get() { return this.net && !(this.rd && this.rd.camp); } }); // online sem história
-  const LOC = new Set(['areia', 'nevasca', 'desaba']), FORA = new Set(['zs', 'tg', 'T', 'R', 'L', 'cb', 'cr', 'ct', 'cs', 'fila', 'pr', 'gd', 'gente', 'ax', 'az', 'gh', 'vx', 'vz', 'leva', 'su']), MOV = new Set(['x', 'z', 'yaw', 'y', 'ph', 'gir']);
+  const LOC = new Set(['areia', 'nevasca', 'desaba', 'aula']), FORA = new Set(['zs', 'tg', 'T', 'R', 'L', 'cb', 'cr', 'ct', 'cs', 'fila', 'pr', 'gd', 'gente', 'ax', 'az', 'gh', 'vx', 'vz', 'leva', 'su']), MOV = new Set(['x', 'z', 'yaw', 'y', 'ph', 'gir']);
   const dupla = () => Z.net && Z.rd && Z.rd.camp, dono = () => dupla() && !Z.guest, num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : d, r2 = v => Math.round(v * 100) / 100, op = (...a) => Z.rd.ops.push([Z.rd.os++, 'M', ...a]);
   GENTE.nar = 'Enquanto isso';
 
@@ -28,7 +28,7 @@
       const a = this.acp; if (a) M.A = [a.on ? 1 : 0, a.sob || 0, Object.keys(a.g)]; M.K = this.cars.filter(c => c !== this.car && /^(mis|voo|tiao|heli0)/.test(c.id)).slice(0, 5).map(c => [c.id, c.m || 0, c.p || 0, r2(c.x), r2(c.z), r2(c.yaw), c.qb ? 1 : 0]);
     },
     coRecebe(D) {
-      const H = D.H, h = this.hist; if (!Array.isArray(H) || !h || !this.guest) return; h.off = 0; h.m = num(H[0], 0, CAMP.length) | 0; h.s = num(H[1], 0, 20) | 0; h.n = num(H[2], 0, 999); h.g = Array.isArray(H[3]) ? H[3].slice(0, 12) : []; h.t = h.n; h.lua = H[4] ? 1 : 0; if (H[5] && typeof H[5] === 'object') h.esc = H[5]; h.oi = 1;
+      const H = D.H, h = this.hist; if (!Array.isArray(H) || !h || !this.guest) return; h.off = 0; h.m = num(H[0], 0, CAMP.length) | 0; h.s = num(H[1], 0, CAMP.length) | 0; h.n = num(H[2], 0, 999); h.g = Array.isArray(H[3]) ? H[3].slice(0, 12) : []; h.t = h.n; h.lua = H[4] ? 1 : 0; if (H[5] && typeof H[5] === 'object') h.esc = H[5]; h.oi = 1;
       for (const n of this.nin || []) if (h.g.includes(n.i)) n.hp = 0; const C = CH, V = D.V; if (V && typeof V === 'object' && C.v && C.key === V.k) { const { k, zi, ...r } = V; cola(C.v, r); C.v.zs = Array.isArray(zi) ? zi.map(i => this.zs.find(q => q.id === i)).filter(Boolean) : []; } const S = num(D.S, 0, 1); for (const q of this.zs) if (q.dorm) q.sus = S;
       const A = D.A, a = this.acp; if (Array.isArray(A) && a) { const G = Array.isArray(A[2]) ? A[2].filter(k => GENTE[k]) : [], k = JSON.stringify(A); if (a.kk !== k) { a.kk = k; a.on = A[0] ? 1 : 0; a.sob = num(A[1], 0, 12); a.g = {}; for (const w of G) a.g[w] = 1; this.acS = null; } }
       if (Array.isArray(D.K)) for (const q of D.K.slice(0, 5)) { if (!Array.isArray(q) || typeof q[0] !== 'string' || !/^(mis|voo|tiao|heli0)\d*$/.test(q[0])) continue; let c = this.cars.find(c => c.id === q[0]); const x = num(q[3], -1e5, 1e5), z = num(q[4], -1e5, 1e5); if (!c) this.cars.push(c = { id: q[0], x, z, y: this.g(x, z), v: 0, yaw: 0, px: 1 }); c.qb = q[6] ? 1 : 0; c.q = null; if (c === this.car || this.pilotoDe(c)) continue; c.m = num(q[1], 0, CARROS.length - 1) | 0; c.p = num(q[2], 0, PAINT.length - 1) | 0; c.x = x; c.z = z; c.yaw = num(q[5], -100, 100); c.y = this.g(x, z); c.alt = 0; c.v = 0; }

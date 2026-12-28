@@ -31,7 +31,7 @@
       if (this.medoN > 0.5 && p.hp > p.max * 0.35 && !this.car && (this.medoB = (this.medoB || 0) - dt) < 0) { this.medoB = lerp(1.15, 0.55, this.medoN); Snd.toca('coracao', { v: 0.2 + this.medoN * 0.35, eco: 0, fixo: 1 }); }
       if (!livre() || n < 0.45) return; let per = 0; for (const q of this.zs) { if (q.dead) continue; const l = Math.hypot(q.x - p.x, q.z - p.z); if (l < 16) per++; if (q.segue === 1 && l < 7.5) { const c = -((q.x - p.x) * Math.sin(p.yaw) + (q.z - p.z) * Math.cos(p.yaw)) / l; if (c > 0.55) { q.segue = 2; this.susto(0.9); } else if (l < 3.2) { q.segue = 2; this.susto(0.6); } } }
       if ((this.medoT -= dt) < 0) { this.medoT = (B ? 16 : 34) + R() * 26; if (!per) { RUIDO[R() * RUIDO.length | 0](); if (R() < 0.35 && casa) this.medoL = 1.6; } }
-      if ((this.medoS -= dt) < 0) { this.medoS = 75 + R() * 70; if (B && this.hist.m > 6 && !per && p.hp > p.max * 0.5) this.vulto(R() < 0.6 ? 'walk' : 'run'); }
+      if ((this.medoS -= dt) < 0) { this.medoS = 75 + R() * 70; if (B && this.hist.m > 9 && !per && p.hp > p.max * 0.5) this.vulto(R() < 0.6 ? 'walk' : 'run'); }
     },
     // lâmpada falhando e noite mais funda, só no desenho
     draw(dt) {
@@ -39,7 +39,7 @@
       L[0].w = a * f; if (n > 0.3) LUZ.ex = ex * (1 - n * (breu() ? 0.3 : 0.16)); try { draw.call(this, dt); } finally { L[0].w = a; LUZ.ex = ex; }
     },
     // armário de casa fechada, de noite: às vezes alguém ouviu
-    openCab(o) { const r = openCab.call(this, o); if (!this.guest && !this.demo && U.uNight.value > 0.4 && this.hist && this.hist.m > 6 && R() < 0.4) { this.apaga(3); setTimeout(() => { if (mode !== 'zplay' || !Z.hin(Z.p.x, Z.p.z)) return; const [x, z] = Z.wor(o, 0.1, 4.4), q = Z.novoZ('run', x, z); if (q) q.segue = 1; Snd.toca('porta_abre', { v: 0.8, tras: 1, r: 0.8, eco: 0.5 }); }, 1500); } return r; },
+    openCab(o) { const r = openCab.call(this, o); if (!this.guest && !this.demo && U.uNight.value > 0.4 && this.hist && this.hist.m > 9 && R() < 0.4) { this.apaga(3); setTimeout(() => { if (mode !== 'zplay' || !Z.hin(Z.p.x, Z.p.z)) return; const [x, z] = Z.wor(o, 0.1, 4.4), q = Z.novoZ('run', x, z); if (q) q.segue = 1; Snd.toca('porta_abre', { v: 0.8, tras: 1, r: 0.8, eco: 0.5 }); }, 1500); } return r; },
     openChest(o) { const r = openChest.call(this, o), s = !this.demo && !this.semH && this.passo && this.passo(); if (s && s.bau) for (let i = 0; i < 3; i++) Snd.toca('soco', { v: 0.8, d: 5, ref: 8, tras: 1, t: 2 + i * 0.55, lp: 1200, eco: 0.6 }); return r; },
   });
 }

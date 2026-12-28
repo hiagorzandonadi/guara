@@ -1,6 +1,7 @@
 // Tela com as 50 novidades desta versão.
 const NOVAS = [
-  ['Versão 1.0.21', ['Missão 7: dá para consertar o buggy perto do posto', 'Zumbi distraído agora leva dano no primeiro tiro']],
+  ['Versão 1.0.22', ['Uma campanha só, com 29 missões: agora ela ensina a beber água, caçar, assar, fabricar arma na bancada, plantar e cavar poço', 'As seis máquinas de obra estão espalhadas pelo mapa, trancadas. Ache a chave, destranque e leve para a base', 'Máquinas, terra cavada, água, comida e fabricação valem no online: qualquer um da sala pode fazer', 'Bomba de água perto do acampamento, em todo mundo novo', 'Seu mundo salvo continua na mesma missão']],
+    ['Versão 1.0.21', ['Missão 7: dá para consertar o buggy perto do posto', 'Zumbi distraído agora leva dano no primeiro tiro']],
   ['Versão 1.0.20', ['Visão nova nas máquinas: de lado, da cabine e de cima, na tecla V', 'Marca no chão mostra onde a concha, a lâmina ou o gancho vai tocar', 'A tela mostra a altura da concha']],
   ['Versão 1.0.19', ['O jogo avisa quando sai versão nova e se atualiza por um botão no menu']],
   ['Versão 1.0.17', ['Missão 4 conta as peças, até as que você já tinha colocado', 'Missões da noite avançam quando o sol nasce', 'Dá para se soltar do zumbi que agarra', 'Item que não cabe na mochila cai no chão em vez de sumir', 'Shift com clique move o item na mochila', 'Parede sem apoio desaba de novo']],

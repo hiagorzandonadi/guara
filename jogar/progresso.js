@@ -41,7 +41,7 @@
     puxa(i) { return this.pgV() && this.pgFalta('mina') ? undefined : puxa.call(this, i); },
     // baú bom tem guarda: zumbis fortes dormindo em volta da casa
     pgGuarda() {
-      const h = this.hist; if (h && !h.off && h.m < 5) return; // o capítulo 1 ensina a abrir baú: sem guarda
+      const h = this.hist; if (h && !h.off && h.m < 7) return; // o capítulo 1 ensina a abrir baú: sem guarda
       const al = this.foco && this.foco() ? this.alvo() : null, G = this.pgGd, p = this.p, L = [...this.hs, ...(this.cabs || [])]; for (const [k, q] of G) if (Math.hypot(q.x - p.x, q.z - p.z) > 110) G.delete(k); if (!this.prep || this.zs.length > 14) return;
       for (const o of L) { if (!o.e || o.e.open || Math.hypot(o.x - p.x, o.z - p.z) > 38) continue; const k = ekey(o.e); if (G.has(k) || nivel.call(this, o) < 3 || al && Math.hypot(o.x - al[0], o.z - al[1]) < 14) continue; G.set(k, { x: o.x, z: o.z }); const n = this.pgn(), T = n < 3 ? ['armor', 'walk', 'run'] : n < 5 ? ['armor', 'armor', 'run', 'brute'] : ['brute', 'armor', 'armor', 'run', 'spit']; T.forEach((t, i) => { const a = i / T.length * 6.283 + 0.4, q = this.novoZ(t, o.x + Math.sin(a) * 7, o.z + Math.cos(a) * 7); q.rise = 0; q.dorm = 1; q.sus = 0; q.ro = Math.random() * 6; }); toast('Baú guardado: chegue agachado ou venha armado', 0, 'bad'); }
     },

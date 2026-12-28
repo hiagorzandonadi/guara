@@ -37,7 +37,7 @@
       xinit.call(this, im);
     },
     xreset() { xreset.call(this); this.evT = 150; this.evU = []; },
-    evPode() { const s = this.passo(); return !(this.demo || this.net || this.lado || this.sm || this.fim > 0 || mode !== 'zplay' || !this.prep || this.spawnT < 70 || this.p.hp <= 0 || this.fly || this.hist && !this.hist.off && this.hist.m < 5 || s && !/^(vai|junta|usa|conversa|quieto|cerco|constroi|ninho|noite)$/.test(s.k) || this.zs.some(q => !q.dead && !q.dorm && dist(q, this.p) < 25)); },
+    evPode() { const s = this.passo(); return !(this.demo || this.net || this.lado || this.sm || this.fim > 0 || mode !== 'zplay' || !this.prep || this.spawnT < 70 || this.p.hp <= 0 || this.fly || this.hist && !this.hist.off && this.hist.m < 7 || s && !/^(vai|junta|usa|conversa|quieto|cerco|constroi|ninho|noite)$/.test(s.k) || this.zs.some(q => !q.dead && !q.dorm && dist(q, this.p) < 25)); },
     evChama(id) {
       if (this.lado || this.demo || this.net) return false; const p = this.p; let L = POOL.filter(e => !this.evU.includes(e.id)); if (L.length < 2) { this.evU = this.evU.slice(-2); L = POOL.filter(e => !this.evU.includes(e.id)); } let n = L.reduce((a, e) => a + e.w, 0) * Math.random(), E = L[0]; for (const e of L) if ((n -= e.w) <= 0) { E = e; break; } if (id) E = POOL.find(e => e.id === id);
       const a = this.alvo(); let q = null; for (let i = 0; i < 14; i++) { const [x, z] = this.seco(p.x, p.z, 95, 175); if (Terrain.h(-z, x) > 0.6 && Math.hypot(x - ACP[0], z + ACP[1]) > 45 && (!a || Math.hypot(x - a[0], z - a[1]) > 50)) { q = [x, z]; break; } } if (!q) return false;

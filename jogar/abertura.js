@@ -21,7 +21,7 @@
   const mobile = () => Z.touch || save.q === 'low' || save.q === 'min';
   Object.assign(Z, {
     // helicóptero caído perto da mochila, só nas primeiras missões da história
-    destroco() { const h = this.hist; if (this.demo || this.net || this.x1 || !h || h.off || h.m > 4 || !this.misc.heli) return null; if (!this.dstQ || this.dstQ.s !== World.oseed) { const [x, z] = this.lugar ? this.lugar(-17, 317) : [-17, -317]; this.dstQ = { s: World.oseed, x, z, y: this.g(x, z) }; } const D = this.dstQ; return Math.hypot(D.x - this.p.x, D.z - this.p.z) < 260 ? D : null; },
+    destroco() { const h = this.hist; if (this.demo || this.net || this.x1 || !h || h.off || h.m > 6 || !this.misc.heli) return null; if (!this.dstQ || this.dstQ.s !== World.oseed) { const [x, z] = this.lugar ? this.lugar(-17, 317) : [-17, -317]; this.dstQ = { s: World.oseed, x, z, y: this.g(x, z) }; } const D = this.dstQ; return Math.hypot(D.x - this.p.x, D.z - this.p.z) < 260 ? D : null; },
     xstep(dt) {
       xstep.call(this, dt); const D = this.destroco(); if (!D || !(dt > 0)) return; const sai = q => { const a = q.x - D.x, b = q.z - D.z, l = Math.hypot(a, b); if (l < 2.7 && q.y < D.y + 2.6) { const k = l || 1; q.x = D.x + (a || 1) / k * 2.7; q.z = D.z + b / k * 2.7; } }; if (!this.car && !this.fly) sai(this.p); for (const q of this.zs) if (!q.dead) sai(q);
       if ((this.dstT = (this.dstT || 0) - dt) < 0) { this.dstT = 0.09; const f = Math.random() < 0.55; puff(D.x + rnd(0.7), D.y + 2.4, D.z + rnd(0.7), 0.5 + rnd(0.3), f ? 1.6 : 2.6, rnd(0.3), f ? 0.5 : 1.7, f ? 0.6 : 4.2, f ? 5 : 6, f ? -0.6 : -0.3, f ? 1 : 0.75); }

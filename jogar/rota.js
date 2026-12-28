@@ -27,7 +27,7 @@
       if (vez % 60 === 0) { esc = clamp(200 / (cv.clientWidth || 200), 1, 1.75); const B = this.builds, n = B.length; casa = n > 3 ? { x: B.reduce((s, b) => s + b.x, 0) / n, z: B.reduce((s, b) => s + b.z, 0) / n } : null; } if (vez++ % 2 === 0) this.mini(G);
     },
     mini(G) {
-      const cedo = this.naCamp() && this.hist.m < 4; // no primeiro capítulo, um alvo só no mapa
+      const cedo = this.naCamp() && this.hist.m < 6; // no primeiro capítulo, um alvo só no mapa
       const p = this.p, x = cv.getContext('2d'), al = this.fly || this.car ? 125 : 68; zoom += (al - zoom) * 0.12; chao(p); const e = S / 2 / zoom, H = S / 2, sn = Math.sin(p.yaw), co = Math.cos(p.yaw), P = (a, b) => { a -= p.x; b -= p.z; return [H + (a * co - b * sn) * e, H + (a * sn + b * co) * e]; };
       x.setTransform(cv.width / S, 0, 0, cv.width / S, 0, 0); x.fillStyle = '#9a7d58'; x.fillRect(0, 0, S, S); x.save(); x.translate(H, H); x.rotate(p.yaw); x.scale(e, e); if (ti) x.drawImage(ti, tx - p.x - LADO_T / 2, tz - p.z - LADO_T / 2, LADO_T, LADO_T);
       if (Terrain.bw(-p.z, p.x)[1] > 0.3) { x.strokeStyle = '#565a60'; x.lineWidth = 9; x.beginPath(); const R = zoom * 1.4; for (let i = Math.floor((p.x - R) / 60); i <= Math.ceil((p.x + R) / 60); i++) for (let j = Math.floor((-p.z - R) / 60); j <= Math.ceil((-p.z + R) / 60); j++) { const X = i * 60, D = j * 60; if (Terrain.bw(D, X)[1] < 0.75) continue; if (Terrain.bw(D, X + 60)[1] > 0.75) { x.moveTo(X - p.x, -D - p.z); x.lineTo(X + 60 - p.x, -D - p.z); } if (Terrain.bw(D + 60, X)[1] > 0.75) { x.moveTo(X - p.x, -D - p.z); x.lineTo(X - p.x, -D - 60 - p.z); } } x.stroke(); }

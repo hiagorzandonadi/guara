@@ -239,5 +239,5 @@ const MAQ = {};
   const rec = (id, m, g, t, s) => RECEITAS.push({ id, n: CARROS[m].n, a: 'Veículos', g, ic: 'H', t: t + ` Pede também ${s} de sucata.`, ok: Z => Z.p.metal < s ? `Junte ${s} de sucata` : Z.maqs.length >= 16 ? 'Você já tem 16 máquinas' : '', f: Z => { Z.p.metal -= s; Z.criaMaq(m); } });
   { const i = RECEITAS.findIndex(r => r.id === 'esc'); if (i >= 0) RECEITAS.splice(i, 1); }
   rec('esc', EI, 'HBHCNCOHO', 'Cava com braço e concha.', 250); rec('m_tra', TI, 'HHHOCOHHH', 'Deixa o terreno reto.', 180); rec('m_pac', PI2, 'HOHHCHO.O', 'Junta terra e enche o caminhão.', 180); rec('m_cam', CA, 'HHHHCOO.O', 'Leva a terra embora e despeja.', 160); rec('m_rol', RI, 'HCHHHHOOO', 'Alisa o chão e faz asfalto.', 160); rec('m_gui', GI, 'HCHCBCHOH', 'Ergue carro, máquina e andar de prédio.', 260);
-  Z.retro = { rt, ponta, BT, ms, OP, TQ, CID, est };
+  Z.retro = { rt, ponta, BT, ms, OP, TQ, CID, est, guarda, manda };
 }

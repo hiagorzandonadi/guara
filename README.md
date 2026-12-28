@@ -31,7 +31,7 @@ Roda no Windows, no navegador e no celular, sem cadastro com e-mail.
   </tr>
 </table>
 
-- **Sobrevivência:** 20 missões, base para construir, carros, avião, helicóptero e dia e noite.
+- **Sobrevivência:** 29 missões, base para construir, carros, avião, helicóptero e dia e noite.
 - **22 armas:** com mira, silenciador, pintura, e som e recarga próprios.
 - **Online:** até quatro no mesmo mundo, com voz de proximidade e rádio para o grupo.
 - **Corrida de prancha:** nove pistas, doze itens, manobras, campeonato, eliminação e contra o relógio.
