@@ -249,3 +249,9 @@ function frame(now) {
   draw(dt);
 }
 board = BOARDS.find(b => b.id === save.board) || BOARDS[0]; dress(board); Snd.on = !save.mute; muteUi(); CARGA.abre = () => { size(); menu(); }; CARGA.anda = () => { PLACA.fecha(); requestAnimationFrame(t => { lastT = t; frame(t); }); PREGUICA.anda(); };
+
+// um erro na barra ou na construção não pode parar o desenho do jogo: sai da construção, avisa e segue
+{
+  let visto = 0; const cuida = n => { const f = Z[n]; Z[n] = function (...a) { try { return f.apply(this, a); } catch (e) { if (visto++ < 5) console.error(n, e && e.stack || e); if (this.build) { this.plan = 0; this.brot = 0; this.toggle(false); toast('A construção deu erro e fechou. Aperte de novo para abrir', 0, 'bad'); } } }; };
+  cuida('hud'); cuida('bdraw');
+}

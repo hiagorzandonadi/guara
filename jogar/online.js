@@ -1,7 +1,7 @@
 // Jogo online: salas com senha e código, até quatro pessoas no mesmo mundo.
 // Quem abre a sala simula os zumbis e o relógio; os outros mandam tiros, construções e recebem o resultado.
 // Tudo que chega dos outros é conferido antes de usar.
-const REDE = { max: 4, hz: 14, cores: ['#ffb03a', '#5fd0ff', '#ff8ad0', '#8fe07a'], abc: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_', cod: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', v: 6, pr: 1005 }; // pr: sala de corrida de prancha
+const REDE = { max: 4, hz: 14, cores: ['#ffb03a', '#5fd0ff', '#ff8ad0', '#8fe07a'], abc: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_', cod: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', v: 7, pr: 1005 }; // pr: sala de corrida de prancha
 {
   const O = {}; for (const k of ['xinit', 'xbind', 'start', 'frame', 'draw', 'hud', 'hurt', 'perna', 'queima', 'waves', 'nextWave', 'spawn', 'cards', 'over', 'keep', 'pause', 'blast', 'near', 'xdraw', 'openBox', 'useSlow', 'step', 'mord', 'foe', 'shoot', 'choose', 'bite', 'drop', 'refor', 'use', 'letgo', 'ride', 'drive']) O[k] = Z[k];
   const num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : d, nome = s => String(s || '').replace(/[^\p{L}\p{N} _.!-]/gu, '').trim().slice(0, 14) || 'Jogador', titulo = s => String(s || '').replace(/[^\p{L}\p{N} _.!-]/gu, '').trim().slice(0, 22) || 'Sala';
@@ -54,7 +54,7 @@ const Trilha = {
     try {
       R = await L.room.join(await nomeSala(c, String(senha || '').trim())); const n = euNome(), t = agora(); R.presence({ v: REDE.v, n }); let h = null; while (agora() - t < 6 && !(h = R.peers().find(q => !q.sameTab && q.presence.h === 1))) await new Promise(r => setTimeout(r, 150));
       if (!h) { R.leave(); msg(!s ? 'Não achei sala com esse código. Confira se a pessoa está com a sala aberta.' : s.t ? 'Senha errada.' : 'A sala não respondeu. Tente de novo.'); L.ocup = 0; return; }
-      if (h.presence.v !== REDE.v && h.presence.v !== REDE.pr) { R.leave(); msg('Vocês estão com versões diferentes do jogo. Os dois precisam baixar a mais nova.'); L.ocup = 0; return; }
+      if (h.presence.v !== REDE.v && h.presence.v !== REDE.pr) { R.leave(); msg('Vocês estão com versões diferentes do jogo. Os dois precisam apertar Atualizar no menu, ou baixar no site.'); L.ocup = 0; return; }
       const m = eu(R), meu = m && m.peer; let ok = -1; while (agora() - t < 12) { const q = R.peers().find(q => q.peer === h.peer); ok = q && Array.isArray(q.presence.ok) ? q.presence.ok.indexOf(meu) : -1; if (ok > 0) break; await new Promise(r => setTimeout(r, 150)); }
       if (ok < 1) { R.leave(); msg('Essa sala está cheia.'); L.ocup = 0; return; } Z.rd = novo({ R, host: false, slot: ok, c, sala: s ? s.n : 'Sala ' + c, nome: n, sen: String(senha || '').trim(), hp: h.peer, x1: h.presence.v === REDE.pr ? 2 : 0 }); R.onPeers(() => {}, () => Z.rd && Z.rd.R === R && Z.fecha('A sala caiu.')); msg(''); espera();
     } catch (e) { if (R) R.leave().catch(() => {}); msg(e && e.fala || 'Não deu para entrar agora. Tente de novo.'); } L.ocup = 0;

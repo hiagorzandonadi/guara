@@ -7,7 +7,7 @@ function gunIconJa(g, w, h) {
   const P = g.attributes.position, C = g.attributes.col, N = g.attributes.normal, T = []; let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
   for (let i = 0; i < P.count; i++) { const x = -P.getZ(i), y = P.getY(i); a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }
   for (let i = 0; i < P.count; i += 3) T.push([P.getX(i) + P.getX(i + 1) + P.getX(i + 2), i]); T.sort((p, q) => p[0] - q[0]);
-  const e = document.createElement('canvas'); e.width = w; e.height = h; const x = e.getContext('2d'), s = Math.min((w - 8) / (b - a), (h - 8) / (d - c)), X = v => w / 2 + (v - (a + b) / 2) * s, Y = v => h / 2 - (v - (c + d) / 2) * s;
+  const e = document.createElement('canvas'); e.width = w; e.height = h; const x = e.getContext('2d', { willReadFrequently: true }), s = Math.min((w - 8) / (b - a), (h - 8) / (d - c)), X = v => w / 2 + (v - (a + b) / 2) * s, Y = v => h / 2 - (v - (c + d) / 2) * s;
   for (const [, i] of T) { const l = 0.75 + 0.35 * N.getY(i) + 0.3 * Math.max(N.getX(i), 0), f = v => Math.min(255, (v * l + 0.1) * 255) | 0; x.fillStyle = x.strokeStyle = `rgb(${f(C.getX(i))},${f(C.getY(i))},${f(C.getZ(i))})`; x.beginPath(); for (let k = 0; k < 3; k++) x.lineTo(X(-P.getZ(i + k)), Y(P.getY(i + k))); x.closePath(); x.fill(); x.stroke(); }
   return e.toDataURL();
 }

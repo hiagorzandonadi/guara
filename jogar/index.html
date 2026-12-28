@@ -145,7 +145,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12p
 <canvas id="view" aria-label="Jogo Guará"></canvas>
 <div id="load"><div class="nv"><div class="q"><img alt=""><img alt=""></div><p class="tx"><b></b><span></span></p></div><img class="lg" src="logo.webp" alt="Guará" width="560" height="526">
 <div class="bx" role="progressbar" aria-label="Carregando o jogo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pc">0%</div><p id="lmsg">Abrindo o jogo</p><div class="tr"><s><i></i></s><u><svg viewBox="0 0 48 46" aria-hidden="true"><path d="M2 18C12 12 20 15 24 22 28 15 36 12 46 18 38 18 33 21 29 27L24 37 19 27C15 21 10 18 2 18Z"/></svg></u></div></div></div>
-<script src="trilha.js?v=1798418225"></script><script>
+<script src="trilha.js?v=1798420847"></script><script>
 // Novidades que passam enquanto carrega. Cada abertura começa em uma diferente.
 (function(){var L=document.getElementById('load'),nv=L.querySelector('.nv'),im=nv.querySelectorAll('img'),b=nv.querySelector('b'),sp=nv.querySelector('span'),N=[['horda','Segure a noite','A horda vem inteira. Chame os amigos',62],['palhaco','Palhaço Risada','Um dos dez chefes. Este mora no parque',52],['base','Sua base','Construa de dia, porque eles vêm de noite',46],['capitao','Capitão Afogado','Ele guarda o navio encalhado',52],['armas','40 armas com nome','Monte e pinte a sua na bancada',44],['noiva','Noiva da Meia-Noite','Não ande sozinho no cemitério',52],['estadio','Artilheiro','Clássico no Estádio do Guará. Só um sai de campo',49],['cobaia','Cobaia Zero','Fugiu do tubo no laboratório',51],['pedra','Guardião de Pedra','O mais forte de todos espera na pirâmide',53]],i=0,q=0,preso=0;
 try{i=(+localStorage.getItem('guara-nov')||0)%N.length;localStorage.setItem('guara-nov',i+1)}catch(e){}
@@ -275,66 +275,66 @@ C.poe(100,'Pronto');await espera(Math.max(450,2000-(performance.now()-t0),C.fica
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" type="guara"></script>
 <script>addEventListener('error',function(e){var m=document.getElementById('lmsg');if(m)m.textContent='O jogo não abriu neste navegador. Tente em um navegador atualizado com WebGL. ('+(e.message||'')+')'})</script>
-<script src="aquece.js?v=1798418225" type="guara"></script>
-<script src="luz.js?v=1798418225" type="guara"></script>
-<script src="leve.js?v=1798418225" type="guara"></script>
-<script src="chao.js?v=1798418225" type="guara"></script>
-<script src="shaders.js?v=1798418225" type="guara"></script>
-<script src="world.js?v=1798418225" type="guara"></script>
-<script src="audio.js?v=1798418225" type="guara"></script>
-<script src="zombies.js?v=1798418225" type="guara"></script>
-<script src="build.js?v=1798418225" type="guara"></script>
-<script src="extras.js?v=1798418225" type="guara"></script>
-<script src="base.js?v=1798418225" type="guara"></script>
-<script src="biomes.js?v=1798418225" type="guara"></script>
-<script src="wolf.js?v=1798418225" type="guara"></script>
-<script src="loot.js?v=1798418225" type="guara"></script>
-<script src="ride.js?v=1798418225" type="guara"></script>
-<script src="light.js?v=1798418225" type="guara"></script>
-<script src="controls.js?v=1798418225" type="guara"></script>
-<script src="help.js?v=1798418225" type="guara"></script>
-<script src="feel.js?v=1798418225" type="guara"></script>
-<script src="slide.js?v=1798418225" type="guara"></script>
-<script src="construir.js?v=1798418225" type="guara"></script>
-<script src="cenas.js?v=1798418225" type="guara"></script>
-<script src="guia.js?v=1798418225" type="guara"></script>
-<script src="visual.js?v=1798418225" type="guara"></script>
-<script src="monstros.js?v=1798418225" type="guara"></script>
-<script src="arsenal.js?v=1798418225" type="guara"></script>
-<script src="aventura.js?v=1798418225" type="guara"></script>
-<script src="campanha.js?v=1798418225" type="guara"></script>
-<script src="novidades.js?v=1798418225" type="guara"></script>
-<script src="armas.js?v=1798418225" type="guara"></script><script src="arsenal2.js?v=1798418225" type="guara"></script><script src="arsenal3.js?v=1798418225" type="guara"></script>
-<script src="maos.js?v=1798418225" type="guara"></script>
-<script src="pegada.js?v=1798418225" type="guara"></script>
-<script src="pinturas.js?v=1798418225" type="guara"></script>
-<script src="carros.js?v=1798418225" type="guara"></script>
-<script src="aereo.js?v=1798418225" type="guara"></script>
-<script src="fome.js?v=1798418225" type="guara"></script>
-<script src="obra.js?v=1798418225" type="guara"></script>
-<script src="pecas.js?v=1798418225" type="guara"></script>
-<script src="noite.js?v=1798418225" type="guara"></script>
-<script src="mochila.js?v=1798418225" type="guara"></script>
-<script src="volante.js?v=1798418225" type="guara"></script>
-<script src="frota.js?v=1798418225" type="guara"></script>
-<script src="lugares.js?v=1798418225" type="guara"></script><script src="lugares2.js?v=1798418225" type="guara"></script>
-<script src="secretas.js?v=1798418225" type="guara"></script>
-<script src="mapa.js?v=1798418225" type="guara"></script>
-<script src="historia.js?v=1798418225" type="guara"></script><script src="missoes.js?v=1798418225" type="guara"></script><script src="acampamento.js?v=1798418225" type="guara"></script><script src="eventos.js?v=1798418225" type="guara"></script><script src="locais.js?v=1798418225" type="guara"></script><script src="capitulos.js?v=1798418225" type="guara"></script><script src="progresso.js?v=1798418225" type="guara"></script>
-<script src="conexao.js?v=1798418225" type="guara"></script><script src="online.js?v=1798418225" type="guara"></script>
-<script src="corpos.js?v=1798418225" type="guara"></script><script src="atores.js?v=1798418225" type="guara"></script><script src="elenco.js?v=1798418225" type="guara"></script><script src="fauna.js?v=1798418225" type="guara"></script>
-<script src="materia.js?v=1798418225" type="guara"></script>
-<script src="plantas.js?v=1798418225" type="guara"></script>
-<script src="casas.js?v=1798418225" type="guara"></script>
-<script src="miudos.js?v=1798418225" type="guara"></script>
-<script src="bag.js?v=1798418225" type="guara"></script>
-<script src="portas.js?v=1798418225" type="guara"></script><script src="saque.js?v=1798418225" type="guara"></script><script src="jogo.js?v=1798418225" type="guara"></script><script src="tela.js?v=1798418225" type="guara"></script>
-<script src="som.js?v=1798418225" type="guara"></script><script src="aco.js?v=1798418225" type="guara"></script><script src="modelos.js?v=1798418225" type="guara"></script><script src="gesto.js?v=1798418225" type="guara"></script><script src="impacto.js?v=1798418225" type="guara"></script>
-<script src="ceu.js?v=1798418225" type="guara"></script><script src="rota.js?v=1798418225" type="guara"></script><script src="celular.js?v=1798418225" type="guara"></script><script src="recados.js?v=1798418225" type="guara"></script><script src="objetivo.js?v=1798418225" type="guara"></script><script src="coop.js?v=1798418225" type="guara"></script><script src="vozes.js?v=1798418225" type="guara"></script><script src="fala.js?v=1798418225" type="guara"></script><script src="pulo.js?v=1798418225" type="guara"></script><script src="medo.js?v=1798418225" type="guara"></script><script src="eu.js?v=1798418225" type="guara"></script><script src="amigos.js?v=1798418225" type="guara"></script><script src="conversa.js?v=1798418225" type="guara"></script><script src="capa.js?v=1798418225" type="guara"></script><script src="entrada.js?v=1798418225" type="guara"></script><script src="ajustes.js?v=1798418225" type="guara"></script><script src="salao.js?v=1798418225" type="guara"></script><script src="segredos.js?v=1798418225" type="guara"></script><script src="olhar.js?v=1798418225" type="guara"></script><script src="abate.js?v=1798418225" type="guara"></script><script src="arenas.js?v=1798418225" type="guara"></script><script src="duelo.js?v=1798418225" type="guara"></script><script src="tutvoz.js?v=1798418225" type="guara"></script><script src="dupla.js?v=1798418225" type="guara"></script><script src="manobra.js?v=1798418225" type="guara"></script>
-<script src="instala.js?v=1798418225" type="guara"></script>
-<script src="grade.js?v=1798418225" type="guara"></script><script src="bases.js?v=1798418225" type="guara"></script><script src="invasao.js?v=1798418225" type="guara"></script><script src="poderes.js?v=1798418225" type="guara"></script><script src="horta.js?v=1798418225" type="guara"></script><script src="pico.js?v=1798418225" type="guara"></script><script src="oficio.js?v=1798418225" type="guara"></script><script src="bancada.js?v=1798418225" type="guara"></script><script src="formas.js?v=1798418225" type="guara"></script><script src="escola.js?v=1798418225" type="guara"></script><script src="fogueira.js?v=1798418225" type="guara"></script><script src="escudo.js?v=1798418225" type="guara"></script><script src="galeria.js?v=1798418225" type="guara"></script><script src="cova.js?v=1798418225" type="guara"></script><script src="terra.js?v=1798418225" type="guara"></script><script src="retro.js?v=1798418225" type="guara"></script><script src="trilho.js?v=1798418225" type="guara"></script><script src="enigma.js?v=1798418225" type="guara"></script><script src="perigo.js?v=1798418225" type="guara"></script><script src="contratos.js?v=1798418225" type="guara"></script><script src="abertura.js?v=1798418225" type="guara"></script><script src="maos.js?v=1798418225" type="guara"></script><script src="rivais.js?v=1798418225" type="guara"></script><script src="chefes.js?v=1798418225" type="guara"></script><script src="fachada.js?v=1798418225" type="guara"></script><script src="jornada.js?v=1798418225" type="guara"></script>
-<script src="cena.js?v=1798418225" type="guara"></script>
-<script src="game.js?v=1798418225" type="guara"></script>
+<script src="aquece.js?v=1798420847" type="guara"></script>
+<script src="luz.js?v=1798420847" type="guara"></script>
+<script src="leve.js?v=1798420847" type="guara"></script>
+<script src="chao.js?v=1798420847" type="guara"></script>
+<script src="shaders.js?v=1798420847" type="guara"></script>
+<script src="world.js?v=1798420847" type="guara"></script>
+<script src="audio.js?v=1798420847" type="guara"></script>
+<script src="zombies.js?v=1798420847" type="guara"></script>
+<script src="build.js?v=1798420847" type="guara"></script>
+<script src="extras.js?v=1798420847" type="guara"></script>
+<script src="base.js?v=1798420847" type="guara"></script>
+<script src="biomes.js?v=1798420847" type="guara"></script>
+<script src="wolf.js?v=1798420847" type="guara"></script>
+<script src="loot.js?v=1798420847" type="guara"></script>
+<script src="ride.js?v=1798420847" type="guara"></script>
+<script src="light.js?v=1798420847" type="guara"></script>
+<script src="controls.js?v=1798420847" type="guara"></script>
+<script src="help.js?v=1798420847" type="guara"></script>
+<script src="feel.js?v=1798420847" type="guara"></script>
+<script src="slide.js?v=1798420847" type="guara"></script>
+<script src="construir.js?v=1798420847" type="guara"></script>
+<script src="cenas.js?v=1798420847" type="guara"></script>
+<script src="guia.js?v=1798420847" type="guara"></script>
+<script src="visual.js?v=1798420847" type="guara"></script>
+<script src="monstros.js?v=1798420847" type="guara"></script>
+<script src="arsenal.js?v=1798420847" type="guara"></script>
+<script src="aventura.js?v=1798420847" type="guara"></script>
+<script src="campanha.js?v=1798420847" type="guara"></script>
+<script src="novidades.js?v=1798420847" type="guara"></script>
+<script src="armas.js?v=1798420847" type="guara"></script><script src="arsenal2.js?v=1798420847" type="guara"></script><script src="arsenal3.js?v=1798420847" type="guara"></script>
+<script src="maos.js?v=1798420847" type="guara"></script>
+<script src="pegada.js?v=1798420847" type="guara"></script>
+<script src="pinturas.js?v=1798420847" type="guara"></script>
+<script src="carros.js?v=1798420847" type="guara"></script>
+<script src="aereo.js?v=1798420847" type="guara"></script>
+<script src="fome.js?v=1798420847" type="guara"></script>
+<script src="obra.js?v=1798420847" type="guara"></script>
+<script src="pecas.js?v=1798420847" type="guara"></script>
+<script src="noite.js?v=1798420847" type="guara"></script>
+<script src="mochila.js?v=1798420847" type="guara"></script>
+<script src="volante.js?v=1798420847" type="guara"></script>
+<script src="frota.js?v=1798420847" type="guara"></script>
+<script src="lugares.js?v=1798420847" type="guara"></script><script src="lugares2.js?v=1798420847" type="guara"></script>
+<script src="secretas.js?v=1798420847" type="guara"></script>
+<script src="mapa.js?v=1798420847" type="guara"></script>
+<script src="historia.js?v=1798420847" type="guara"></script><script src="missoes.js?v=1798420847" type="guara"></script><script src="acampamento.js?v=1798420847" type="guara"></script><script src="eventos.js?v=1798420847" type="guara"></script><script src="locais.js?v=1798420847" type="guara"></script><script src="capitulos.js?v=1798420847" type="guara"></script><script src="progresso.js?v=1798420847" type="guara"></script>
+<script src="conexao.js?v=1798420847" type="guara"></script><script src="online.js?v=1798420847" type="guara"></script>
+<script src="corpos.js?v=1798420847" type="guara"></script><script src="atores.js?v=1798420847" type="guara"></script><script src="elenco.js?v=1798420847" type="guara"></script><script src="fauna.js?v=1798420847" type="guara"></script>
+<script src="materia.js?v=1798420847" type="guara"></script>
+<script src="plantas.js?v=1798420847" type="guara"></script>
+<script src="casas.js?v=1798420847" type="guara"></script>
+<script src="miudos.js?v=1798420847" type="guara"></script>
+<script src="bag.js?v=1798420847" type="guara"></script>
+<script src="portas.js?v=1798420847" type="guara"></script><script src="saque.js?v=1798420847" type="guara"></script><script src="jogo.js?v=1798420847" type="guara"></script><script src="tela.js?v=1798420847" type="guara"></script>
+<script src="som.js?v=1798420847" type="guara"></script><script src="aco.js?v=1798420847" type="guara"></script><script src="modelos.js?v=1798420847" type="guara"></script><script src="gesto.js?v=1798420847" type="guara"></script><script src="impacto.js?v=1798420847" type="guara"></script>
+<script src="ceu.js?v=1798420847" type="guara"></script><script src="rota.js?v=1798420847" type="guara"></script><script src="celular.js?v=1798420847" type="guara"></script><script src="recados.js?v=1798420847" type="guara"></script><script src="objetivo.js?v=1798420847" type="guara"></script><script src="coop.js?v=1798420847" type="guara"></script><script src="vozes.js?v=1798420847" type="guara"></script><script src="fala.js?v=1798420847" type="guara"></script><script src="pulo.js?v=1798420847" type="guara"></script><script src="medo.js?v=1798420847" type="guara"></script><script src="eu.js?v=1798420847" type="guara"></script><script src="amigos.js?v=1798420847" type="guara"></script><script src="conversa.js?v=1798420847" type="guara"></script><script src="capa.js?v=1798420847" type="guara"></script><script src="entrada.js?v=1798420847" type="guara"></script><script src="ajustes.js?v=1798420847" type="guara"></script><script src="salao.js?v=1798420847" type="guara"></script><script src="segredos.js?v=1798420847" type="guara"></script><script src="olhar.js?v=1798420847" type="guara"></script><script src="abate.js?v=1798420847" type="guara"></script><script src="arenas.js?v=1798420847" type="guara"></script><script src="duelo.js?v=1798420847" type="guara"></script><script src="tutvoz.js?v=1798420847" type="guara"></script><script src="dupla.js?v=1798420847" type="guara"></script><script src="manobra.js?v=1798420847" type="guara"></script>
+<script src="instala.js?v=1798420847" type="guara"></script>
+<script src="grade.js?v=1798420847" type="guara"></script><script src="bases.js?v=1798420847" type="guara"></script><script src="invasao.js?v=1798420847" type="guara"></script><script src="poderes.js?v=1798420847" type="guara"></script><script src="horta.js?v=1798420847" type="guara"></script><script src="pico.js?v=1798420847" type="guara"></script><script src="oficio.js?v=1798420847" type="guara"></script><script src="bancada.js?v=1798420847" type="guara"></script><script src="formas.js?v=1798420847" type="guara"></script><script src="escola.js?v=1798420847" type="guara"></script><script src="fogueira.js?v=1798420847" type="guara"></script><script src="escudo.js?v=1798420847" type="guara"></script><script src="galeria.js?v=1798420847" type="guara"></script><script src="cova.js?v=1798420847" type="guara"></script><script src="terra.js?v=1798420847" type="guara"></script><script src="retro.js?v=1798420847" type="guara"></script><script src="trilho.js?v=1798420847" type="guara"></script><script src="enigma.js?v=1798420847" type="guara"></script><script src="perigo.js?v=1798420847" type="guara"></script><script src="contratos.js?v=1798420847" type="guara"></script><script src="abertura.js?v=1798420847" type="guara"></script><script src="maos.js?v=1798420847" type="guara"></script><script src="rivais.js?v=1798420847" type="guara"></script><script src="chefes.js?v=1798420847" type="guara"></script><script src="fachada.js?v=1798420847" type="guara"></script><script src="jornada.js?v=1798420847" type="guara"></script>
+<script src="cena.js?v=1798420847" type="guara"></script>
+<script src="game.js?v=1798420847" type="guara"></script>
 <script>CARGA.vai()</script>
 </body>
 </html>

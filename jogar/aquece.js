@@ -20,4 +20,4 @@ const PLACA = (() => {
   return { seco, espera, tarefas, abrindo: true, guarda(f) { depois = f; }, fecha() { this.abrindo = false; const f = depois; depois = null; if (f) f(); } };
 })();
 // ícone que só se desenha na hora de aparecer; no menu, o resto vai saindo aos poucos
-const PREGUICA = { L: [], poe(f) { let v; const o = { toString() { if (v === undefined) { v = f(); f = null; } return v; } }; this.L.push(o); return o; }, anda() { const q = this; setTimeout(function vai() { if (!q.L.length) return; if (mode === 'menu') String(q.L.shift()); setTimeout(vai, mode === 'menu' ? 130 : 1500); }, 2500); } };
+const PREGUICA = { L: [], ja: o => !o ? '' : typeof o === 'string' ? o : o.feito ? String(o) : '', poe(f) { let v; const o = { toString() { if (v === undefined) { v = f(); f = null; } return v; }, get feito() { return v !== undefined; } }; this.L.push(o); return o; }, anda() { const q = this; setTimeout(function vai() { if (!q.L.length) return; if (mode === 'menu') String(q.L.shift()); setTimeout(vai, mode === 'menu' ? 130 : 1500); }, 2500); } };

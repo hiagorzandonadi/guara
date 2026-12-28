@@ -30,7 +30,7 @@ const TRV = { // m = onde está a máquina, k = onde está a chave [x, distânci
     anda(C, s, dt) { if (s.anda) s.anda(Z, C, dt); if (s.ok ? s.ok(Z, C) : (Z.p.aul | 0) & s.bit) { Snd.play('perfect'); C.avanca(); } },
     pts(C, s) { const q = s.lug && s.lug(Z); return q ? [[q.x, q.z]] : []; }, tot: () => 0, info: (C, s) => s.inf ? s.inf(Z) : '', acao: (C, s) => Z.H.texto(s.faz),
   };
-  PASSOS.mchave = { dica: () => 'A chave brilha no chão, no meio dos zumbis que dormem. Vá agachado ou atire de longe.', anda(C, s) { if (Z.trv[s.q] > 0) C.avanca(); }, pts: (C, s) => [pos(TRV[s.q].k)], tot: () => 0, acao: (C, s) => D2(Z.p, pos(TRV[s.q].k)) < 2.8 ? tq(`Aperte ${kn('KeyE')} para pegar a chave`, 'Toque em Pegar') : 'Eles estão dormindo: chegue agachado' };
+  PASSOS.mchave = { dica: () => 'A chave brilha no chão, no meio dos zumbis que dormem. Vá agachado ou atire de longe.', anda(C, s) { if (Z.trv[s.q] > 0) C.avanca(); }, pts: (C, s) => [pos(TRV[s.q].k)], tot: () => 0, acao: (C, s) => D2(Z.p, pos(TRV[s.q].k)) < 12 ? 'Encoste na chave para pegar' : 'Eles estão dormindo: chegue agachado' };
   PASSOS.mabre = { dica: () => 'Volte até a máquina com cones em volta e cadeado em cima.', anda(C, s) { if (Z.trv[s.q] > 1) C.avanca(); }, pts: (C, s) => [pos(TRV[s.q].m)], tot: () => 0, acao: () => tq(`Encoste e aperte ${kn('KeyE')} para destrancar`, 'Encoste e toque em Destrancar') };
   PASSOS.mleva = {
     dica: () => 'Entre na máquina e siga a seta até o acampamento. Ela é lenta, mas derruba o que estiver na frente.',
@@ -87,7 +87,7 @@ const TRV = { // m = onde está a máquina, k = onde está a chave [x, distânci
       X.trcha = im(merge([part(Box(0.7, 0.3, 0.4), '#b8452a', { p: [0, 0.15, 0] }), part(Box(0.74, 0.05, 0.44), '#8a3320', { p: [0, 0.32, 0] }), glowPart(new THREE.TorusGeometry(0.11, 0.028, 8, 20), GLOW(2.6, 1.7, 0.3), { p: [0, 0.78, 0] }), glowPart(Box(0.05, 0.32, 0.05), GLOW(2.6, 1.7, 0.3), { p: [0, 0.53, 0] }), glowPart(Box(0.12, 0.045, 0.05), GLOW(2.6, 1.7, 0.3), { p: [0.07, 0.42, 0] })]), 6);
       xinit.call(this, im);
     },
-    xreset() { const W = this.load; this.trv = null; this.trvO = {}; this.trvG = {}; this.trvT = 1; xreset.call(this); if (this.demo || this.x1) return; this.trv = {}; for (const k of KS) this.trv[k] = clamp((W && W.trv && W.trv[k]) | 0, 0, 2); },
+    xreset() { const W = this.load; this.trv = null; this.trvO = {}; this.trvG = {}; this.trvT = 1; xreset.call(this); if (this.demo || this.x1) return; this.trv = {}; for (const k of KS) this.trv[k] = this.guest ? 0 : clamp((W && W.trv && W.trv[k]) | 0, 0, 2); },
     start(demo) { start.call(this, demo); if (this.hist && this.hist.v === 3 && !(this.load && this.load.hist)) this.hist.v = 4; if (!this.trv) return; for (const c of this.maqs || []) for (const k of KS) if (c.m === MAQ[k]) this.trv[k] = 2; }, // quem já tinha a máquina continua com ela
     keep() { keep.call(this); const w = save.world; if (this.demo || this.guest || this.x1 || this.tst || !w || !this.trv) return; w.trv = Object.assign({}, this.trv); store(); },
 
@@ -96,10 +96,10 @@ const TRV = { // m = onde está a máquina, k = onde está a chave [x, distânci
     trvPoe(k, v, fora) {
       if (!this.trv || !TRV[k] || !(v > this.trv[k])) return; this.trv[k] = v; const T = TRV[k]; if (v === 2) { this.trvCria(k); Snd.play('partida'); toast(`${T.n}: destrancada`, 0, 'big'); } else { Snd.play('perfect'); toast(`Você tem a chave ${T.d}`, 0, 'good'); } if (rede() && !fora) this.RN.fx('Tv', k, v); this.keep();
     },
-    fxY(q, t, n) { if (t !== 'Tv' || this.x1) return fxY ? fxY.call(this, q, t, n) : false; if (!this.trv) return true; if (n[0] === '*') { if (q.slot === 0 && this.guest) KS.forEach((k, i) => { const v = +String(n[1])[i] || 0; if (v > this.trv[k]) { this.trv[k] = v; if (v === 2) this.trvCria(k); } }); } else if (KS.includes(n[0])) this.trvPoe(n[0], clamp(n[1] | 0, 1, 2), 1); return true; },
+    fxY(q, t, n) { if (t !== 'Tv' || this.x1) return fxY ? fxY.call(this, q, t, n) : false; if (!this.trv) return true; if (n[0] === '*') { if (q.slot === 0 && this.guest) KS.forEach((k, i) => { const v = +String(n[1])[i] || 0; if (v > this.trv[k]) { this.trv[k] = v; if (v === 2) this.trvCria(k); } else if (v < this.trv[k] && rede()) this.RN.fx('Tv', k, this.trv[k]); }); } else if (KS.includes(n[0])) this.trvPoe(n[0], clamp(n[1] | 0, 1, 2), 1); return true; },
     trvPerto() {
-      if (!vale() || mode !== 'zplay' || this.car || this.fly) return null; const p = this.p; for (const k of KS) { const v = this.trv[k], T = TRV[k]; if (v === 2) continue; if (!v && D2(p, pos(T.k)) < 2.8) return { k: 'trv', b: 'Pegar', t: `pegar a chave ${T.d}`, f: () => this.trvPoe(k, 1) };
-        if (D2(p, pos(T.m)) < 4.6) return v ? { k: 'trv', b: 'Destrancar', t: `destrancar ${T.a}`, f: () => this.trvPoe(k, 2) } : { k: 'trv', b: 'Trancada', t: 'ver onde está a chave', f: () => { this.rsel = 'trv' + k; Snd.play('ui'); toast(`Trancada. A chave ${T.d} está a ${Math.round(D2(p, pos(T.k)))} m: siga a seta`, 0, 'bad'); } }; } return null;
+      if (!vale() || mode !== 'zplay' || this.car || this.fly) return null; const p = this.p; for (const k of KS) { const v = this.trv[k], T = TRV[k]; if (v === 2) continue; if (!v && D2(p, pos(T.k)) < 4.6) return { k: 'trv', b: 'Pegar', t: `pegar a chave ${T.d}`, f: () => this.trvPoe(k, 1) };
+        if (D2(p, pos(T.m)) < 5.4) return v ? { k: 'trv', b: 'Destrancar', t: `destrancar ${T.a}`, f: () => this.trvPoe(k, 2) } : { k: 'trv', b: 'Trancada', t: 'ver onde está a chave', f: () => { this.rsel = 'trv' + k; Snd.play('ui'); toast(`Trancada. A chave ${T.d} está a ${Math.round(D2(p, pos(T.k)))} m: siga a seta`, 0, 'bad'); } }; } return null;
     },
     fabrica1() { const r = this.resB(), ok = r && r.id === 'g_revolver' && !(r.ok && r.ok(this)); fabrica1.call(this); if (ok) this.jorF = (this.jorF | 0) + 1; },
     aguaP() { const a = aguaP.call(this); if (!vale()) return a; const b = bomba(), p = this.p; return a && D2(p, [a.x, a.z]) <= D2(p, [b.x, b.z]) ? a : b; },
@@ -111,6 +111,8 @@ const TRV = { // m = onde está a máquina, k = onde está a chave [x, distânci
 
     xstep(dt) {
       xstep.call(this, dt); if (!vale() || !(dt > 0)) return; const p = this.p;
+      // encostou na chave, pegou: a pé ou dentro de qualquer veículo parado ou andando em cima dela
+      if (mode === 'zplay' && p.hp > 0) for (const k of KS) if (!this.trv[k]) { const a = pos(TRV[k].k); if (D2(p, a) < (this.car ? 4.6 : 2.4) && Math.abs(p.y - this.g(a[0], a[1])) < 5) this.trvPoe(k, 1); }
       for (const k of KS) { if (this.trv[k] === 2) continue; const [x, z] = pos(TRV[k].m), l = D2(p, [x, z]); if (l < 2.3 && l > 0.01 && !this.car && !this.fly) { p.x = x + (p.x - x) / l * 2.3; p.z = z + (p.z - z) / l * 2.3; } }
       { const [x, z] = pos(BOMBA), l = D2(p, [x, z]); if (l < 0.85 && l > 0.01 && !this.car && !this.fly) { p.x = x + (p.x - x) / l * 0.85; p.z = z + (p.z - z) / l * 0.85; } }
       if (this.guest) return; if ((this.trvT -= dt) > 0) return; this.trvT = 0.5; const G = [p, ...(rede() ? this.alguem() : [])];
