@@ -40,4 +40,10 @@ ipcMain.handle('tela', (e, t) => { if (!win) return ''; if (['cheia', 'max', 'ja
   ipcMain.handle('instala', () => new Promise(ok => { if (!pronto) return ok('erro'); const c = spawn(pronto, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' }); c.once('error', () => ok('erro')); c.once('spawn', () => { c.unref(); ok('ok'); setTimeout(() => { if (win) win.close(); setTimeout(() => app.quit(), 1500); }, 300); }); }));
   ipcMain.on('atualiza', () => shell.openExternal(EXE));
 }
+// Porta da sala no roteador: abre só para quem abriu a sala no online e fecha quando ela acaba
+{
+  const PO = require('./porta.js')(() => path.join(app.getPath('userData'), 'portas.json')); let saiu = 0; app.whenReady().then(() => setTimeout(() => PO.varre().catch(() => {}), 4000));
+  ipcMain.handle('porta', (e, a, p) => a === 'prepara' ? PO.prepara() : a === 'abre' ? PO.abre(p) : a === 'fecha' ? PO.fecha(p).then(() => true, () => false) : false);
+  app.on('will-quit', e => { if (saiu || !PO.abertas().length) return; e.preventDefault(); saiu = 1; Promise.race([PO.fechaTudo(), new Promise(r => setTimeout(r, 3000))]).finally(() => app.quit()); });
+}
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } }); app.on('window-all-closed', () => app.quit());

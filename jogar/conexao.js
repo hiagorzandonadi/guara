@@ -3,7 +3,7 @@
 // Quem abre a sala é o centro: recebe o estado de cada um e repassa aos outros.
 window.CONEXAO = (() => {
   if (!/(^|\.)github\.io$|^localhost$/.test(location.hostname) || !window.RTCPeerConnection) return null;
-  const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }] };
+  const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
   const sorte = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join(''), falha = t => Object.assign(Error(t), { fala: t });
   const SUMIU = 15000, MAXB = 6000, LOTA = 8;
 
@@ -22,7 +22,7 @@ window.CONEXAO = (() => {
     const envia = (c, s) => { if (c.dc && c.dc.readyState === 'open' && c.dc.bufferedAmount < 60000) try { c.dc.send(s); } catch (_) {} };
     const todos = (s, menos) => { for (const c of C.values()) if (c !== menos) envia(c, s); };
     const tira = p => { if (p !== eu && P.delete(p)) { if (dono && !so) todos(JSON.stringify({ p, tchau: 1 })); avisa(); } };
-    const larga = c => { if (C.get(c.id) !== c) return; C.delete(c.id); try { c.pc.close(); } catch (_) {} if (dono) tira(c.id); else { for (const p of [...P.keys()]) if (p !== eu) P.delete(p); avisa(); } };
+    const larga = c => { if (C.get(c.id) !== c) return; C.delete(c.id); fechaP(c); try { c.pc.close(); } catch (_) {} if (dono) tira(c.id); else { for (const p of [...P.keys()]) if (p !== eu) P.delete(p); avisa(); } };
     const guarda = (p, d) => { const v = P.get(p); if (typeof d.s !== 'number' || !d.d || typeof d.d !== 'object' || Array.isArray(d.d) || v && d.s < v.s) return false; P.set(p, { peer: p, sameTab: false, kind: 'viewer', presence: d.d, s: d.s }); avisa(); return true; };
     const chega = (c, t) => {
       if (typeof t !== 'string' || t.length > MAXB) return; let d; try { d = JSON.parse(t); } catch (_) { return; } if (!d || typeof d !== 'object') return; c.t = performance.now();
@@ -30,9 +30,17 @@ window.CONEXAO = (() => {
       // para quem abriu, o nome do aparelho é sempre o da linha, nunca o que veio escrito
       if (dono) { if (d.tchau) return larga(c); if (guarda(c.id, d) && !so) todos(JSON.stringify({ p: c.id, s: d.s, d: d.d }), c); } else if (typeof d.p === 'string' && d.p !== eu) { if (d.tchau) { if (d.p === nomeS + '-d') larga(c); else tira(d.p); } else guarda(d.p, d); }
     };
+    // no programa de PC, quem abre a sala pede ao roteador para deixar o amigo entrar. A porta é a mesma que a conexão já usa
+    const PC = dono && som && window.GUARAPC && GUARAPC.porta; if (PC) GUARAPC.porta('prepara').catch(() => {});
+    const fechaP = c => { if (PC && c.porta) { GUARAPC.porta('fecha', c.porta).catch(() => {}); c.porta = 0; } };
+    const abreP = (c, e) => {
+      if (!PC || e.protocol !== 'udp' || !/^\d+(\.\d+){3}$|\.local$/.test(e.address || '')) return; if (e.type === 'host') { (c.hp = c.hp || []).push(e.port); return; } if (e.type !== 'srflx' || c.porta) return;
+      const p = c.porta = e.relatedPort > 1023 ? e.relatedPort : (c.hp || []).includes(e.port) ? e.port : (c.hp || [])[0]; if (!p) return;
+      GUARAPC.porta('abre', p).then(ok => { if (!ok || !vivo || C.get(c.id) !== c || !S || p === e.port) return; const x = e.toJSON(), w = x.candidate.split(' '); w[0] += '1'; w[5] = String(p); x.candidate = w.join(' '); S.manda('CANDIDATE', c.id, { candidate: x, type: 'data', connectionId: c.n }); }).catch(() => {});
+    };
     const eco = () => JSON.stringify({ p: eu, s: seq, d: meu });
     const nova = id => {
-      const pc = new RTCPeerConnection(ICE), c = { id, pc, n: 'dc_' + sorte(10), dc: null, fila: [], t: performance.now() }; C.set(id, c); pc.onicecandidate = e => { if (e.candidate && e.candidate.candidate && S) S.manda('CANDIDATE', id, { candidate: e.candidate.toJSON(), type: 'data', connectionId: c.n }); };
+      const pc = new RTCPeerConnection(ICE), c = { id, pc, n: 'dc_' + sorte(10), dc: null, fila: [], t: performance.now() }; C.set(id, c); pc.onicecandidate = e => { if (e.candidate && e.candidate.candidate) abreP(c, e.candidate); if (e.candidate && e.candidate.candidate && S) S.manda('CANDIDATE', id, { candidate: e.candidate.toJSON(), type: 'data', connectionId: c.n }); };
       pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') larga(c); }; c.liga = dc => { c.dc = dc; dc.onmessage = e => chega(c, e.data); dc.onclose = () => larga(c); const ab = () => { c.t = performance.now(); envia(c, eco()); if (dono && !so) for (const q of P.values()) if (q.peer !== eu && q.peer !== id) envia(c, JSON.stringify({ p: q.peer, s: q.s, d: q.presence })); if (c.pronto) c.pronto(); }; if (dc.readyState === 'open') ab(); else dc.onopen = ab; }; return c;
     };
     const gelo = async (c, x) => { if (!c.pc.remoteDescription) c.fila.push(x); else try { await c.pc.addIceCandidate(x); } catch (_) {} }, solta = c => { for (const x of c.fila.splice(0)) gelo(c, x); };
@@ -50,12 +58,12 @@ window.CONEXAO = (() => {
     S = await linha(eu, tk, recebe, dono ? volta : null);
     if (!dono) {
       const c = nova(nomeS + '-d'); if (som) try { for (let i = 0; i < 3; i++) c.pc.addTransceiver('audio', { direction: 'sendrecv' }); } catch (_) {} c.liga(c.pc.createDataChannel('g', { ordered: false, maxRetransmits: 0 }));
-      try { await new Promise(async (ok, no) => { c.pronto = ok; naoAchei = () => no(falha('Não achei essa sala. Confira o código e a senha, e se a pessoa está com a sala aberta.')); setTimeout(() => { if (!c.pc.remoteDescription) naoAchei && naoAchei(); }, 9500); setTimeout(() => no(falha('Achei o servidor, mas os dois aparelhos não conseguiram se ligar. Tente os dois no Wi-Fi.')), 16000); try { await c.pc.setLocalDescription(await c.pc.createOffer()); const chama = () => { if (S && !c.pc.remoteDescription) S.manda('OFFER', c.id, { sdp: c.pc.localDescription.toJSON(), type: 'data', connectionId: c.n, label: c.n, reliable: false, serialization: 'binary' }); }; chama(); for (const t of [1800, 4200, 7000]) setTimeout(chama, t); } catch (e) { no(e); } }); } catch (e) { vivo = false; S.fecha(); c.pc.close(); throw e; }
+      try { await new Promise(async (ok, no) => { c.pronto = ok; naoAchei = () => no(falha('Não achei essa sala. Confira o código e a senha, e se a pessoa está com a sala aberta.')); setTimeout(() => { if (!c.pc.remoteDescription) naoAchei && naoAchei(); }, 9500); setTimeout(() => no(falha('Achei o servidor, mas a internet de vocês não deixou os dois se ligarem. Troquem quem abre a sala, ou tente outra internet.')), 26000); try { await c.pc.setLocalDescription(await c.pc.createOffer()); const chama = () => { if (S && !c.pc.remoteDescription) S.manda('OFFER', c.id, { sdp: c.pc.localDescription.toJSON(), type: 'data', connectionId: c.n, label: c.n, reliable: false, serialization: 'binary' }); }; chama(); for (const t of [1800, 4200, 7000]) setTimeout(chama, t); } catch (e) { no(e); } }); } catch (e) { vivo = false; S.fecha(); c.pc.close(); throw e; }
       naoAchei = null; const v = S; setTimeout(() => { v.fecha(); if (S === v) S = null; }, 4000);
     }
     // mensagem perdida não é repetida pela rede: o estado inteiro vai de novo de tempo em tempo
     rel = setInterval(() => { const t = performance.now(); todos(eco()); if (dono && !so) for (const q of P.values()) if (q.peer !== eu) { const c = C.get(q.peer); todos(JSON.stringify({ p: q.peer, s: q.s, d: q.presence }), c); } for (const c of [...C.values()]) if (t - c.t > SUMIU) larga(c); }, 700);
-    const tchau = () => { if (!vivo) return; vivo = false; clearInterval(rel); removeEventListener('pagehide', tchau); for (let i = 0; i < 3; i++) todos(JSON.stringify({ p: eu, tchau: 1 })); const s = S; S = null; setTimeout(() => { for (const c of C.values()) c.pc.close(); C.clear(); if (s) s.fecha(); }, 250); };
+    const tchau = () => { if (!vivo) return; vivo = false; clearInterval(rel); removeEventListener('pagehide', tchau); for (let i = 0; i < 3; i++) todos(JSON.stringify({ p: eu, tchau: 1 })); const s = S; S = null; setTimeout(() => { for (const c of C.values()) { fechaP(c); c.pc.close(); } C.clear(); if (s) s.fecha(); }, 250); };
     addEventListener('pagehide', tchau);
     return { connected: () => vivo, peers: () => [...P.values()], onPeers: f => { fs.push(f); return () => { fs = fs.filter(q => q !== f); }; }, onConnection: f => { setTimeout(() => f(true), 0); return () => {}; }, leave: async () => tchau(), voz: () => [...C.values()].filter(c => c.pc.connectionState === 'connected').map(c => ({ id: c.id, t: c.pc.getTransceivers() })), rapido: a => { if (vivo) todos(JSON.stringify({ p: eu, r: a })); }, onRapido: f => { ra = f; },
       presence: async p => { if (!vivo) throw Error('fechada'); const n = { ...meu, ...p }; for (const k in n) if (n[k] === null) delete n[k]; meu = n; seq++; P.set(eu, { ...P.get(eu), presence: meu }); todos(eco()); } };
