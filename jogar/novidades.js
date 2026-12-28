@@ -1,5 +1,6 @@
 // Tela com as 50 novidades desta versão.
 const NOVAS = [
+  ['Versão 1.0.25', ['Chave das máquinas: o raio da chuva apagava as chaves, agora não apaga mais', 'Escadas voltaram a funcionar no online', 'A abertura de cada capítulo da campanha voltou a aparecer', 'Todos na sala precisam atualizar']],
   ['Versão 1.0.24', ['A construção não congela mais o jogo: a aba Cidade abria sem peça escolhida e travava tudo', 'As fotos das peças aparecem uma por vez, sem engasgar', 'Chave das máquinas: encostou, pegou. Vale a pé, de carro e de helicóptero', 'Sala só junta quem está na mesma versão, para a missão não travar']],
     ['Versão 1.0.23', ['Online entre casas: no programa de PC, quem abre a sala pede ao roteador para deixar os amigos entrarem, e a porta fecha quando a sala acaba', 'Mais tempo para conectar quando a internet demora']],
     ['Versão 1.0.22', ['Uma campanha só, com 29 missões: agora ela ensina a beber água, caçar, assar, fabricar arma na bancada, plantar e cavar poço', 'As seis máquinas de obra estão espalhadas pelo mapa, trancadas. Ache a chave, destranque e leve para a base', 'Máquinas, terra cavada, água, comida e fabricação valem no online: qualquer um da sala pode fazer', 'Bomba de água perto do acampamento, em todo mundo novo', 'Seu mundo salvo continua na mesma missão']],

@@ -1,7 +1,7 @@
 // Jogo online: salas com senha e código, até quatro pessoas no mesmo mundo.
 // Quem abre a sala simula os zumbis e o relógio; os outros mandam tiros, construções e recebem o resultado.
 // Tudo que chega dos outros é conferido antes de usar.
-const REDE = { max: 4, hz: 14, cores: ['#ffb03a', '#5fd0ff', '#ff8ad0', '#8fe07a'], abc: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_', cod: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', v: 7, pr: 1005 }; // pr: sala de corrida de prancha
+const REDE = { max: 4, hz: 14, cores: ['#ffb03a', '#5fd0ff', '#ff8ad0', '#8fe07a'], abc: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_', cod: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', v: 8, pr: 1005 }; // pr: sala de corrida de prancha
 {
   const O = {}; for (const k of ['xinit', 'xbind', 'start', 'frame', 'draw', 'hud', 'hurt', 'perna', 'queima', 'waves', 'nextWave', 'spawn', 'cards', 'over', 'keep', 'pause', 'blast', 'near', 'xdraw', 'openBox', 'useSlow', 'step', 'mord', 'foe', 'shoot', 'choose', 'bite', 'drop', 'refor', 'use', 'letgo', 'ride', 'drive']) O[k] = Z[k];
   const num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : d, nome = s => String(s || '').replace(/[^\p{L}\p{N} _.!-]/gu, '').trim().slice(0, 14) || 'Jogador', titulo = s => String(s || '').replace(/[^\p{L}\p{N} _.!-]/gu, '').trim().slice(0, 22) || 'Sala';
